@@ -1,6 +1,6 @@
 ﻿namespace TCGLogicServer.Model;
 
-public interface Cards
+public class Card
 {
     //Dummy Data ig, im just trying to get shit done quick
     string Series { get; }

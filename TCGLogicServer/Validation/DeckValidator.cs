@@ -6,7 +6,7 @@ namespace TCGLogicServer.Validation;
 
 public class DeckValidator
 {
-    public DeckValidationResult Validate(List <DeckEntries> entries, List<Cards> cards, Format format)
+    public DeckValidationResult Validate(List <DeckEntries> entries, List<Card> cards, Format format)
     {
         var violations = new List<Violation>();
 
