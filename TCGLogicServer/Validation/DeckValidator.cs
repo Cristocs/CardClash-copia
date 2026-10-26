@@ -10,14 +10,14 @@ public class DeckValidator
         var violations = new List<Violation>();
 
         var cardsById = cards
-            .DistinctBy(c => c.id)
-            .ToDictionary(c => c.id);
+            .DistinctBy(c => c.Id)
+            .ToDictionary(c => c.Id);
         
         var goodEntries = CheckEntries(entries, cardsById, violations);
         
         
         // here are the rules
-        return new ValidationResult{ Violations = violations }
+        return new ValidationResult { Violations = violations };
     }
     
 }
