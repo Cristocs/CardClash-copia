@@ -8,4 +8,5 @@ public static class ViolationCodes
     public const string TooManyCopies = "TOO_MANY_COPIES";
     public const string IllegalRegulationMark =  "ILLEGAL_REGULATION_MARK";
     public const string NoBasicPokemon = "NO_BASIC_POKEMON";
+    public static string TooManyAceSpecs = "TOO_MANY_ACE";
 }
