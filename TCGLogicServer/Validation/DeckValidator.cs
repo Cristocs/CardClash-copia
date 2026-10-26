@@ -7,6 +7,7 @@ public class DeckValidator
 {
     private const int DeckSize = 60;
     private const int MaxCopies = 4;
+    private const int MaxAceSpecs = 1;
 
     public DeckValidationResult Validate(List<DeckEntries> entries, List<Card> cards, Format format)
     {
@@ -23,6 +24,7 @@ public class DeckValidator
         CheckMaxCopies(goodEntries, violations);
         CheckRegulationMarks(goodEntries, format, violations);
         CheckHasBasicPokemon(goodEntries, violations);
+        CheckAceSpecs(goodEntries, violations);
         return new DeckValidationResult { Violations = violations };
     }
 
@@ -135,6 +137,26 @@ public class DeckValidator
             {
                 Code = ViolationCodes.NoBasicPokemon,
                 Message = "Deck needs at least one Basic Pokémon."
+            });
+        }
+    }
+    
+    // ACE SPEC cards are limited to 1 per deck in total, not 1 of each
+    private void CheckAceSpecs(List<(DeckEntries Entry, Card Card)> entries, List<Violation> violations)
+    {
+        var aceSpecs = entries
+            .Where(e => e.Card.Subtypes.Contains("ACE SPEC"))
+            .ToList();
+
+        var total = aceSpecs.Sum(e => e.Entry.Quantity);
+
+        if (total > MaxAceSpecs)
+        {
+            violations.Add(new Violation
+            {
+                Code = ViolationCodes.TooManyAceSpecs,
+                CardIds = aceSpecs.Select(e => e.Entry.CardId).Distinct().ToList(),
+                Message = $"Deck has {total} ACE SPEC cards, max is {MaxAceSpecs}."
             });
         }
     }
