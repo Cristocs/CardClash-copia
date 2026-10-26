@@ -1,0 +1,48 @@
+
+syntax = "proto3";
+
+package tcg.cards;
+
+option csharp_namespace = "TCG.Grpc";
+
+service CardService {
+  rpc GetCardsByIds (GetCardsByIdsRequest)
+      returns (GetCardsByIdsResponse);
+
+  rpc GetFormat (GetFormatRequest)
+      returns (FormatResponse);
+}
+
+message GetCardsByIdsRequest {
+  repeated string card_ids = 1;
+}
+
+message GetCardsByIdsResponse {
+  repeated CardResponse cards = 1;
+}
+
+message CardResponse {
+  string id = 1;
+  string name = 2;
+  string supertype = 3;
+  repeated string subtypes = 4;
+  string regulation_mark = 5;
+
+  string series = 6;
+  string set_name = 7;
+  string set_code = 8;
+  string set_id = 9;
+  string release_date = 10;
+  string number = 11;
+  string card_code = 12;
+  string rarity = 13;
+}
+
+message GetFormatRequest {
+  string name = 1;
+}
+
+message FormatResponse {
+  string name = 1;
+  repeated string allowed_regulation_marks = 2;
+}
