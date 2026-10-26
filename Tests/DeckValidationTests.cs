@@ -96,4 +96,7 @@ public class DeckValidatorTests
 
     private static Card BasicEnergy(string id) =>
         new() { Id = id, Name = "Basic Energy", Supertype = "Energy", Subtypes = ["Basic"] };
+    
+    
+    //whatever
 }
