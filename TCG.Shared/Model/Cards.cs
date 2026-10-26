@@ -14,4 +14,6 @@ public interface Cards
     string Supertype { get; }
     string Subtypes { get; }
     string Rarity { get; }
+    
+    int Id { get; }
 }
