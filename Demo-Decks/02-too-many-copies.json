@@ -1,0 +1,21 @@
+{
+  "format": "standard",
+  "cards": [
+    {
+      "cardId": "me5-48",
+      "quantity": 3
+    },
+    {
+      "cardId": "me5-101",
+      "quantity": 2
+    },
+    {
+      "cardId": "sv5-153",
+      "quantity": 1
+    },
+    {
+      "cardId": "sve-7",
+      "quantity": 55
+    }
+  ]
+}
