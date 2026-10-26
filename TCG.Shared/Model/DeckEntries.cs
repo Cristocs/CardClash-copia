@@ -1,9 +1,10 @@
-﻿namespace TCGLogicServer.Model;
+﻿namespace TCG.Shared.Model;
 
-//Deck entry should take a deck and go through its card list and count how many cards of same type it has
-public abstract class DeckEntries
+public class DeckEntries
 {
 
-    public abstract void CheckEntries();
-
+    public string CardId { get; set; } = "";
+    public int Quantity { get; set; }
+    
+    // "" means it can t be null
 }

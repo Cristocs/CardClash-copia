@@ -1,6 +1,6 @@
 ﻿namespace TCGLogicServer.Model;
 
-public record Cards
+public class Card
 {
     //from json, fields
     public int Id { get; init; }
