@@ -1,13 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <ItemGroup>
-      <ProjectReference Include="..\TCG.Shared\TCG.Shared.csproj" />
-    </ItemGroup>
+﻿
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TCG.Shared\TCG.Shared.csproj" />
+
+        <PackageReference Include="Grpc.Net.Client" Version="2.80.0" />
+        <PackageReference Include="Google.Protobuf" Version="3.35.1" />
+        <PackageReference Include="Grpc.Tools" Version="2.80.0" PrivateAssets="All" />
+
+        <Protobuf Include="../Protos/card_service.proto"
+                  GrpcServices="Client" />
+    </ItemGroup>
 
 </Project>
