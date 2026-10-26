@@ -2,18 +2,19 @@
 
 public class Card
 {
-    //Dummy Data ig, im just trying to get shit done quick
-    string Series { get; }
-    string SetName { get; }
-    string SetCode { get; }
-    string SetId { get; }
-    DateOnly ReleaseDate { get; }
-    string Number { get; }
-    string CardCode { get; }
-    string Name { get; }
-    string Supertype { get; }
-    string Subtypes { get; }
-    string Rarity { get; }
-    
-    int Id { get; }
+    //from json, fields
+    public int Id { get; init; }
+    public string Name { get; init; }
+    public string Supertype { get; init; }       // "Pokemonn", "Trainer", "Energy"
+    public List<string> Subtypes { get; init; }  // e.g. ["Basic", "ex"], ["Item", "ACE SPEC"]
+    public string? RegulationMark { get; init; }        // "G", "H"... null if the card has none
+
+    public string Series { get; init; } 
+    public string SetName { get; init; }
+    public string SetCode { get; init; }
+    public string SetId { get; init; } 
+    public DateOnly ReleaseDate { get; init; }
+    public string Number { get; init; } 
+    public string CardCode { get; init; } 
+    public string Rarity { get; init; } 
 }
