@@ -8,7 +8,7 @@ public class Deck
     private int ownerId;
     private int deckId { get; set; }
     private bool isValid;
-    private DeckValidation _deckValidation;
+    private DeckValidator _deckValidator;
 
     public Deck(int ownerId, int deckId)
     {
@@ -19,7 +19,7 @@ public class Deck
 
     private  bool  validateDeck( )
     {
-        isValid = _deckValidation.ValidateDeck(this);
+        isValid = _deckValidator.ValidateDeck(this);
         return isValid;
     }
     
