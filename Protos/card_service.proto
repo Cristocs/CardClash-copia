@@ -4,6 +4,8 @@ syntax = "proto3";
 package tcg.cards;
 
 option csharp_namespace = "TCG.Grpc";
+option java_multiple_files = true;
+option java_package = "dk.via.tcg.grpc";
 
 service CardService {
   rpc GetCardsByIds (GetCardsByIdsRequest)
@@ -46,3 +48,5 @@ message FormatResponse {
   string name = 1;
   repeated string allowed_regulation_marks = 2;
 }
+
+
