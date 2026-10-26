@@ -1,11 +1,12 @@
-﻿using TCG.Shared.Model;
+﻿using System.ComponentModel.DataAnnotations;
 using TCG.Shared.Results;
+using TCGLogicServer.Model;
 
 namespace TCGLogicServer.Validation;
 
 public class DeckValidator
 {
-    public ValidationResult Validate(List <DeckEntry> entries, List<Card> cards, Format format)
+    public DeckValidationResult Validate(List <DeckEntries> entries, List<Cards> cards, Format format)
     {
         var violations = new List<Violation>();
 
@@ -13,11 +14,12 @@ public class DeckValidator
             .DistinctBy(c => c.Id)
             .ToDictionary(c => c.Id);
         
-        var goodEntries = CheckEntries(entries, cardsById, violations);
+        //this means check should return only good entries?
+        var goodEntries = entries.CheckEntries(entries, cardsById, violations);
         
         
         // here are the rules
-        return new ValidationResult { Violations = violations };
+        return new DeckValidationResult { Violations = violations };
     }
     
 }
