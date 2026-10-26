@@ -6,7 +6,7 @@ namespace TCG.Shared.Model;
 public class Deck
 {
     public int OwnerId { get; set; }
-    public int Id;
+    public int Id { get; set; }
     public string Name { get; set; } = "";
     public List<DeckEntries> Entries { get; set; } = [];
     
