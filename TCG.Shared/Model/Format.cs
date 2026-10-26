@@ -6,6 +6,4 @@ public class Format
     public List<string> AllowedRegulationMarks { get; set; } = [];
     
     // [] empty list again , name is the name of the format ex Standard format ?
-    
-    
 }

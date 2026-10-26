@@ -1,9 +1,10 @@
-﻿namespace TCGLogicServer.Model;
+﻿namespace TCG.Shared.Model;
 
 public class Card
 {
-    //from json, fields
-    public int Id { get; init; }
+    //from JSON, fields
+    // string as id cause cards come with codes like "sv1-25"
+    public string Id { get; init; }
     public string Name { get; init; }
     public string Supertype { get; init; }       // "Pokemonn", "Trainer", "Energy"
     public List<string> Subtypes { get; init; }  // e.g. ["Basic", "ex"], ["Item", "ACE SPEC"]
