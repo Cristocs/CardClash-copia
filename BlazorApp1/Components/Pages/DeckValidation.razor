@@ -1,0 +1,162 @@
+@page "/deck-validation"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@using System.Text.Json
+@using TCG.Shared.Model
+@using TCG.Shared.Results
+@inject HttpClient Http
+
+<PageTitle>Deck validation</PageTitle>
+
+<h1>Deck validation</h1>
+<p>Paste the deck JSON and press Validate.</p>
+
+<textarea class="form-control font-monospace mb-3" rows="14" @bind="deckJson"
+          placeholder='{ "format": "standard", "cards": [ { "cardId": "me5-48", "quantity": 4 } ] }'></textarea>
+
+<button class="btn btn-primary" @onclick="ValidateAsync" disabled="@isLoading">
+    @(isLoading ? "Validating..." : "Validate")
+</button>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-warning mt-3">@errorMessage</div>
+}
+
+@if (result is not null)
+{
+    @if (result.IsValid)
+    {
+        <div class="alert alert-success mt-3">
+            ✔ Deck is valid (@totalCards cards)
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger mt-3">
+            ✖ Deck is not valid (@totalCards cards, @result.Violations.Count violation(s))
+        </div>
+
+        @* Problems about the deck as a whole (no card of the deck is named in them) *@
+        @if (DeckWideViolations().Any())
+        {
+            <h5>Deck-wide problems</h5>
+            <ul class="list-group mb-3">
+                @foreach (var v in DeckWideViolations())
+                {
+                    <li class="list-group-item list-group-item-danger">
+                        <strong>@v.Code</strong>: @v.Message
+                    </li>
+                }
+            </ul>
+        }
+    }
+
+    @* The deck, one row per entry. Rows named in a violation are marked red *@
+    <table class="table table-sm mt-3">
+        <thead>
+            <tr>
+                <th style="width: 5rem;">Qty</th>
+                <th style="width: 12rem;">Card id</th>
+                <th>Problems</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in submittedCards)
+            {
+                var problems = result.Violations.Where(v => v.CardIds.Contains(entry.CardId)).ToList();
+                <tr class="@(problems.Count > 0 ? "table-danger" : "")">
+                    <td>@entry.Quantity</td>
+                    <td>@entry.CardId</td>
+                    <td>
+                        @foreach (var p in problems)
+                        {
+                            <div><strong>@p.Code</strong>: @p.Message</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    // Request body for POST /api/decks/validate.
+    // If the shared project already has a class for this, use it instead.
+    private class DeckRequestDto
+    {
+        public string Format { get; set; } = "standard";
+        public List<DeckEntries> Cards { get; set; } = new();
+    }
+
+    private string deckJson = "";
+    private bool isLoading;
+    private string? errorMessage;
+    private DeckValidationResult? result;
+    private int totalCards;
+    private List<DeckEntries> submittedCards = new();
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    // Violations that do not point at any card of the submitted deck
+    // (e.g. DECK_SIZE, NO_BASIC_POKEMON), so they cannot be shown on a row.
+    private IEnumerable<Violation> DeckWideViolations() =>
+        result is null
+            ? Enumerable.Empty<Violation>()
+            : result.Violations.Where(v => !v.CardIds.Any(id => submittedCards.Any(c => c.CardId == id)));
+
+    private async Task ValidateAsync()
+    {
+        result = null;
+        errorMessage = null;
+
+        // 1. Parse the pasted JSON locally so we can give a clear error
+        DeckRequestDto? request;
+        try
+        {
+            request = JsonSerializer.Deserialize<DeckRequestDto>(deckJson, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            errorMessage = "That is not valid JSON. Check the pasted text.";
+            return;
+        }
+
+        if (request is null || request.Cards.Count == 0)
+        {
+            errorMessage = "The deck needs a \"cards\" list with at least one card.";
+            return;
+        }
+
+        submittedCards = request.Cards;
+        totalCards = request.Cards.Sum(c => c.Quantity);
+
+        // 2. Send it to T2
+        isLoading = true;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/decks/validate", request, JsonOptions);
+
+            if (response.IsSuccessStatusCode)
+            {
+                result = await response.Content.ReadFromJsonAsync<DeckValidationResult>(JsonOptions);
+            }
+            else if ((int)response.StatusCode == 400)
+            {
+                errorMessage = "The server rejected the request (400): " + await response.Content.ReadAsStringAsync();
+            }
+            else
+            {
+                errorMessage = $"Unexpected server error ({(int)response.StatusCode}).";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not reach the validation server (T2). Is it running?";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
