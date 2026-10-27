@@ -1,0 +1,36 @@
+package dk.via.pro3.tcglogicserverjava.mappers;
+
+import dk.via.pro3.tcglogicserverjava.entities.CardEntity;
+import dk.via.pro3.tcglogicserverjava.entities.FormatEntity;
+import dk.via.tcg.grpc.CardResponse;
+import dk.via.tcg.grpc.FormatResponse;
+
+// Entity (database shape) -> DTO (gRPC message sent to T2)
+public final class DtoMapper {
+
+  private DtoMapper() {
+    // static helpers only
+  }
+
+  public static CardResponse toCardResponse(CardEntity card) {
+    return CardResponse.newBuilder()
+        .setId(card.getId())
+        .setName(card.getName())
+        .setSupertype(card.getSupertype())
+        .addAllSubtypes(card.getSubtypes())
+        // proto strings can't be null (setX(null) throws), "" means "no mark"; T2 turns "" back into null
+        .setRegulationMark(card.getRegulationMark() == null ? "" : card.getRegulationMark().trim())
+        .setSetCode(card.getSetCode())
+        .setNumber(card.getNumber())
+        // series, set_name, set_id, release_date, card_code, rarity are not in the card table -> left as ""
+        .build();
+  }
+
+  public static FormatResponse toFormatResponse(FormatEntity format) {
+    return FormatResponse.newBuilder()
+        .setName(format.getId())
+        .addAllAllowedRegulationMarks(format.getLegalMarks())
+        // deck_size, max_copies, max_ace_spec exist in the DB but not in the proto yet
+        .build();
+  }
+}
