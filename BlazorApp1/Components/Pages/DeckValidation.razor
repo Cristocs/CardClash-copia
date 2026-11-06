@@ -5,6 +5,7 @@
 @using TCG.Shared.Model
 @using TCG.Shared.Results
 @inject HttpClient Http
+@using TCG.Shared.Dtos
 
 <PageTitle>Deck validation</PageTitle>
 
@@ -83,12 +84,6 @@
 @code {
     // Request body for POST /api/decks/validate.
     // If the shared project already has a class for this, use it instead.
-    private class DeckRequestDto
-    {
-        public string Format { get; set; } = "standard";
-        public List<DeckEntries> Cards { get; set; } = new();
-    }
-
     private string deckJson = "";
     private bool isLoading;
     private string? errorMessage;
@@ -111,16 +106,19 @@
         errorMessage = null;
 
         // 1. Parse the pasted JSON locally so we can give a clear error
-        DeckRequestDto? request;
+        ValidateDeckRequest? request;
         try
         {
-            request = JsonSerializer.Deserialize<DeckRequestDto>(deckJson, JsonOptions);
+            request = JsonSerializer.Deserialize<ValidateDeckRequest>(deckJson, JsonOptions);
         }
         catch (JsonException)
         {
             errorMessage = "That is not valid JSON. Check the pasted text.";
             return;
         }
+        
+        if (request is not null && string.IsNullOrWhiteSpace(request.Format))
+            request.Format = "standard";
 
         if (request is null || request.Cards.Count == 0)
         {
