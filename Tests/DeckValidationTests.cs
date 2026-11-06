@@ -1,6 +1,5 @@
 ﻿using TCG.Shared.Model;
 using TCG.Shared.Results;
-using TCGLogicServer.Model;
 using TCGLogicServer.Validation;
 
 namespace TCGLogicServer.Tests;

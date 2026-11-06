@@ -1,7 +1,4 @@
-﻿
-using TCGLogicServer.Model;
-
-namespace TCG.Shared.Model;
+﻿namespace TCG.Shared.Model;
 
 public class Deck
 {
