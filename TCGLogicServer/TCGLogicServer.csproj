@@ -14,7 +14,8 @@
         <PackageReference Include="Google.Protobuf" Version="3.36.2" />
         <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
 
-        <Protobuf Include="../Protos/card_service.proto"
+        <Protobuf Include="../Protos/*.proto"
+                  ProtoRoot="../Protos"
                   GrpcServices="Client" />
     </ItemGroup>
 
