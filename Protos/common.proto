@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+// Messages shared by every service. Import with: import "common.proto";
+package tcg.common;
+
+option csharp_namespace = "TCG.Grpc";
+option java_multiple_files = true;
+option java_package = "dk.via.tcg.grpc";
+
+// For RPCs that take no input, e.g. ListGames.
+message Empty {}
+
+// For RPCs that take one database id (user, deck, tournament, trade...).
+message IdRequest {
+  int64 id = 1;
+}

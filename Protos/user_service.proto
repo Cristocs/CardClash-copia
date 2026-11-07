@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+// Users and games. Slice S1-07 (Angel).
+package tcg.users;
+
+option csharp_namespace = "TCG.Grpc";
+option java_multiple_files = true;
+option java_package = "dk.via.tcg.grpc";
+
+import "common.proto";
+
+service UserService {
+  rpc CreateUser (CreateUserRequest) returns (UserResponse);
+  rpc GetUserById (tcg.common.IdRequest) returns (UserResponse);
+  // For login (next sprint): T2 compares the password with password_hash.
+  rpc GetUserByUsername (GetUserByUsernameRequest) returns (UserResponse);
+  rpc ListGames (tcg.common.Empty) returns (ListGamesResponse);
+}
+
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password_hash = 3;  // BCrypt hash made by T2, never a plain password
+}
+
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+// password_hash is only for T2. T2 must map this to a UserDto without it before anything reaches T1.
+message UserResponse {
+  int64 id = 1;
+  string username = 2;
+  string email = 3;
+  string password_hash = 4;
+  string created_at = 5;     // ISO-8601 UTC
+}
+
+message GameMessage {
+  string id = 1;             // "pokemon"
+  string name = 2;
+}
+
+message ListGamesResponse {
+  repeated GameMessage games = 1;
+}
