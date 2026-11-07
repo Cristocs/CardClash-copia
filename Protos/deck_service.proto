@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+// Decks and their card lines. Slice S1-09 (Claudiu).
+package tcg.decks;
+
+option csharp_namespace = "TCG.Grpc";
+option java_multiple_files = true;
+option java_package = "dk.via.tcg.grpc";
+
+import "common.proto";
+
+service DeckService {
+  // Saves the deck and all its entries in one transaction.
+  rpc CreateDeck (CreateDeckRequest) returns (DeckResponse);
+  rpc GetDeck (tcg.common.IdRequest) returns (DeckResponse);
+  // IdRequest.id = owner (user) id
+  rpc ListDecksByOwner (tcg.common.IdRequest) returns (ListDecksResponse);
+}
+
+message DeckEntryMessage {
+  string card_id = 1;
+  int32 quantity = 2;
+}
+
+message CreateDeckRequest {
+  int64 owner_id = 1;
+  string name = 2;
+  string format_id = 3;      // "standard"
+  repeated DeckEntryMessage entries = 4;
+}
+
+message DeckResponse {
+  int64 id = 1;
+  int64 owner_id = 2;
+  string name = 3;
+  string format_id = 4;
+  repeated DeckEntryMessage entries = 5;
+  string created_at = 6;     // ISO-8601 UTC
+}
+
+message ListDecksResponse {
+  repeated DeckResponse decks = 1;
+}

@@ -148,9 +148,9 @@
                 errorMessage = $"Unexpected server error ({(int)response.StatusCode}).";
             }
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            errorMessage = "Could not reach the validation server (T2). Is it running?";
+            errorMessage = $"Could not reach the validation server (T2) at {Http.BaseAddress}. Is it running? ({ex.Message})";
         }
         finally
         {

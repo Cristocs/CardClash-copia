@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+// Tournaments, registrations and the single-elimination bracket.
+// Slices S1-10 (Ania), S1-11 (Claudiu), S1-12 (Angel).
+package tcg.tournaments;
+
+option csharp_namespace = "TCG.Grpc";
+option java_multiple_files = true;
+option java_package = "dk.via.tcg.grpc";
+
+import "common.proto";
+
+service TournamentService {
+  // ── S1-10 Tournament ──
+  rpc CreateTournament (CreateTournamentRequest) returns (TournamentResponse);
+  rpc GetTournament (tcg.common.IdRequest) returns (TournamentResponse);
+  rpc ListTournaments (ListTournamentsRequest) returns (ListTournamentsResponse);
+  rpc UpdateTournamentStatus (UpdateTournamentStatusRequest) returns (TournamentResponse);
+
+  // ── S1-11 Registration ──
+  rpc RegisterPlayer (RegisterPlayerRequest) returns (RegistrationResponse);
+  // IdRequest.id = tournament id
+  rpc ListRegistrations (tcg.common.IdRequest) returns (ListRegistrationsResponse);
+  rpc SetSeeds (SetSeedsRequest) returns (ListRegistrationsResponse);
+
+  // ── S1-12 Round + Match ──
+  // Saves the round and all its matches in one transaction.
+  rpc CreateRound (CreateRoundRequest) returns (RoundResponse);
+  // IdRequest.id = tournament id. All rounds with their matches.
+  rpc GetBracket (tcg.common.IdRequest) returns (BracketResponse);
+  rpc UpdateMatchResult (UpdateMatchResultRequest) returns (MatchResponse);
+}
+
+// ── Tournament ──
+
+message CreateTournamentRequest {
+  string name = 1;
+  int64 organizer_id = 2;
+  string format_id = 3;
+  string start_time = 4;     // ISO-8601 UTC
+  int32 max_players = 5;     // 2, 4, 8, 16, 32 or 64
+}
+
+message TournamentResponse {
+  int64 id = 1;
+  string name = 2;
+  int64 organizer_id = 3;
+  string format_id = 4;
+  string start_time = 5;
+  int32 max_players = 6;
+  string status = 7;         // REGISTRATION | RUNNING | FINISHED
+  optional int64 winner_id = 8;
+  string created_at = 9;
+}
+
+message ListTournamentsRequest {
+  optional string status = 1;  // unset = all tournaments
+}
+
+message ListTournamentsResponse {
+  repeated TournamentResponse tournaments = 1;
+}
+
+message UpdateTournamentStatusRequest {
+  int64 tournament_id = 1;
+  string status = 2;
+  optional int64 winner_id = 3;  // set together with FINISHED
+}
+
+// ── Registration ──
+
+message RegisterPlayerRequest {
+  int64 tournament_id = 1;
+  int64 user_id = 2;
+  int64 deck_id = 3;         // already validated by T2 against the tournament's format
+}
+
+message RegistrationResponse {
+  int64 tournament_id = 1;
+  int64 user_id = 2;
+  int64 deck_id = 3;
+  optional int32 seed = 4;
+  optional int32 eliminated_in_round = 5;
+  string registered_at = 6;
+}
+
+message ListRegistrationsResponse {
+  repeated RegistrationResponse registrations = 1;
+}
+
+message SeedMessage {
+  int64 user_id = 1;
+  int32 seed = 2;
+}
+
+message SetSeedsRequest {
+  int64 tournament_id = 1;
+  repeated SeedMessage seeds = 2;
+}
+
+// ── Round + Match ──
+
+message CreateMatchMessage {
+  int32 bracket_position = 1;
+  optional int64 player1_id = 2;  // unset until the previous round's winner moves in
+  optional int64 player2_id = 3;  // unset in round 1 = bye
+  string status = 4;              // PENDING | BYE
+}
+
+message CreateRoundRequest {
+  int64 tournament_id = 1;
+  int32 round_number = 2;
+  string name = 3;                // "Round of 64" ... "Final"
+  repeated CreateMatchMessage matches = 4;
+}
+
+message MatchResponse {
+  int64 id = 1;
+  int64 round_id = 2;
+  int32 bracket_position = 3;
+  optional int64 player1_id = 4;
+  optional int64 player2_id = 5;
+  int32 player1_wins = 6;
+  int32 player2_wins = 7;
+  optional int64 winner_id = 8;
+  string status = 9;              // PENDING | BYE | FINISHED
+}
+
+message RoundResponse {
+  int64 id = 1;
+  int64 tournament_id = 2;
+  int32 round_number = 3;
+  string name = 4;
+  string status = 5;              // PENDING | RUNNING | FINISHED
+  repeated MatchResponse matches = 6;
+}
+
+message BracketResponse {
+  int64 tournament_id = 1;
+  repeated RoundResponse rounds = 2;  // ordered by round_number
+}
+
+message UpdateMatchResultRequest {
+  int64 match_id = 1;
+  int32 player1_wins = 2;
+  int32 player2_wins = 3;
+  int64 winner_id = 4;            // T3 also sets status = FINISHED
+}
