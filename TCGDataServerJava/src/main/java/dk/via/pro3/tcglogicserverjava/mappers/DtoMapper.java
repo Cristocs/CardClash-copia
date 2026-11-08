@@ -4,6 +4,8 @@ import dk.via.pro3.tcglogicserverjava.entities.CardEntity;
 import dk.via.pro3.tcglogicserverjava.entities.FormatEntity;
 import dk.via.tcg.grpc.CardResponse;
 import dk.via.tcg.grpc.FormatResponse;
+import dk.via.pro3.tcglogicserverjava.entities.CollectionEntryEntity;
+import dk.via.tcg.grpc.CollectionEntryMessage;
 
 // Entity (database shape) -> DTO (gRPC message sent to T2)
 public final class DtoMapper {
@@ -31,6 +33,14 @@ public final class DtoMapper {
         .setName(format.getId())
         .addAllAllowedRegulationMarks(format.getLegalMarks())
         // deck_size, max_copies, max_ace_spec exist in the DB but not in the proto yet
+        .build();
+  }
+
+  public static CollectionEntryMessage toCollectionEntryMessage(CollectionEntryEntity entry) {
+    return CollectionEntryMessage.newBuilder()
+        .setUserId(entry.getUserId())
+        .setCardId(entry.getCardId())
+        .setQuantity(entry.getQuantity())
         .build();
   }
 }
