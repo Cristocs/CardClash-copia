@@ -13,6 +13,7 @@ internal class Program
         builder.Services.AddControllers();
         builder.Services.AddSingleton<DeckValidator>();
         builder.Services.AddSingleton<CardCatalogGrpcClient>();
+        builder.Services.AddSingleton<CollectionGrpcClient>();
  
         var app = builder.Build();
 
