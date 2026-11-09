@@ -1,27 +1,22 @@
-
 using System.Globalization;
-using Grpc.Net.Client;
 using TCG.Grpc;
 using TCG.Shared.Model;
 
 namespace TCGLogicServer.Services;
 
-public class CardCatalogGrpcClient : IDisposable
+public class CardCatalogGrpcClient
 {
-    private readonly GrpcChannel _channel;
     private readonly CardService.CardServiceClient _client;
 
-    public CardCatalogGrpcClient()
+    // the generated client comes from DI (registered in Program.cs)
+    public CardCatalogGrpcClient(CardService.CardServiceClient client)
     {
-        _channel = GrpcChannel.ForAddress("http://localhost:5203");
-        _client = new CardService.CardServiceClient(_channel);
+        _client = client;
     }
 
-    public async Task<List<Card>> GetCardsByIdsAsync(
-        List<string> cardIds)
+    public async Task<List<Card>> GetCardsByIdsAsync(List<string> cardIds)
     {
         var request = new GetCardsByIdsRequest();
-
         request.CardIds.Add(cardIds.Distinct());
 
         var response = await _client.GetCardsByIdsAsync(request);
@@ -37,16 +32,15 @@ public class CardCatalogGrpcClient : IDisposable
                 DateTimeStyles.None,
                 out var releaseDate);
 
-            var card = new Card
+            cards.Add(new Card
             {
                 Id = cardResponse.Id,
                 Name = cardResponse.Name,
                 Supertype = cardResponse.Supertype,
                 Subtypes = cardResponse.Subtypes.ToList(),
-                RegulationMark =
-                    string.IsNullOrEmpty(cardResponse.RegulationMark)
-                        ? null
-                        : cardResponse.RegulationMark,
+                RegulationMark = string.IsNullOrEmpty(cardResponse.RegulationMark)
+                    ? null
+                    : cardResponse.RegulationMark,
                 Series = cardResponse.Series,
                 SetName = cardResponse.SetName,
                 SetCode = cardResponse.SetCode,
@@ -55,9 +49,7 @@ public class CardCatalogGrpcClient : IDisposable
                 Number = cardResponse.Number,
                 CardCode = cardResponse.CardCode,
                 Rarity = cardResponse.Rarity
-            };
-
-            cards.Add(card);
+            });
         }
 
         return cards;
@@ -65,23 +57,12 @@ public class CardCatalogGrpcClient : IDisposable
 
     public async Task<Format> GetFormatAsync(string name)
     {
-        var request = new GetFormatRequest
-        {
-            Name = name
-        };
-
-        var response = await _client.GetFormatAsync(request);
+        var response = await _client.GetFormatAsync(new GetFormatRequest { Name = name });
 
         return new Format
         {
             Name = response.Name,
-            AllowedRegulationMarks =
-                response.AllowedRegulationMarks.ToList()
+            AllowedRegulationMarks = response.AllowedRegulationMarks.ToList()
         };
-    }
-
-    public void Dispose()
-    {
-        _channel.Dispose();
     }
 }
