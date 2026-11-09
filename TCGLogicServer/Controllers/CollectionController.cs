@@ -1,8 +1,6 @@
-﻿using Grpc.Core;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using TCG.Shared.Dtos;
 using TCGLogicServer.Services;
-using GrpcStatus = Grpc.Core.StatusCode;
 
 namespace TCGLogicServer.Controllers;
 
@@ -24,14 +22,8 @@ public class CollectionController : ControllerBase
         if (userId <= 0)
             return BadRequest("Invalid user id");
 
-        try
-        {
-            return Ok(await _collectionClient.GetCollectionAsync(userId));
-        }
-        catch (RpcException e)
-        {
-            return FromGrpcError(e);
-        }
+        // gRPC errors from T3 are turned into HTTP errors by GrpcExceptionFilter
+        return Ok(await _collectionClient.GetCollectionAsync(userId));
     }
 
     // PUT /api/users/5/collection/sv1-25   body: { "quantity": 3 }
@@ -48,22 +40,6 @@ public class CollectionController : ControllerBase
         if (request.Quantity < 0)
             return BadRequest("Quantity cannot be negative");
 
-        try
-        {
-            return Ok(await _collectionClient.SetCollectionEntryAsync(userId, cardId, request.Quantity));
-        }
-        catch (RpcException e)
-        {
-            return FromGrpcError(e);
-        }
+        return Ok(await _collectionClient.SetCollectionEntryAsync(userId, cardId, request.Quantity));
     }
-
-    // gRPC error from T3 -> HTTP error for Blazor
-    private ObjectResult FromGrpcError(RpcException e) => e.StatusCode switch
-    {
-        GrpcStatus.NotFound => NotFound(e.Status.Detail),
-        GrpcStatus.InvalidArgument => BadRequest(e.Status.Detail),
-        GrpcStatus.Unavailable => StatusCode(503, "Data server is not reachable"),
-        _ => StatusCode(500, "Something went wrong in the data server")
-    };
 }
