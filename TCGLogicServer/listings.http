@@ -1,0 +1,64 @@
+﻿### 1. All open listings (seed: 1, 2, 4, 5)
+GET http://localhost:5100/api/listings
+
+### 2. Only me5-48 (seed: 1, 2, 5)
+GET http://localhost:5100/api/listings?cardId=me5-48
+
+### 3. Only HAVE (seed: 1, 4)
+GET http://localhost:5100/api/listings?type=HAVE
+
+### 4. Bad type -> 400
+GET http://localhost:5100/api/listings?type=SELL
+
+### 5. Listings of user 2 (seed: listing 1)
+GET http://localhost:5100/api/users/2/listings
+
+### 6. Create: user 2 offers 1 me5-101 for 4.99 -> 201
+POST http://localhost:5100/api/listings
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "cardId": "me5-101",
+  "quantity": 1,
+  "value": 4.99,
+  "type": "HAVE"
+}
+
+> {% client.global.set("newId", response.body.id); %}
+
+### 7. Create with 3 decimals -> 400
+POST http://localhost:5100/api/listings
+Content-Type: application/json
+
+{ "userId": 2, "cardId": "me5-101", "quantity": 1, "value": 4.999, "type": "HAVE" }
+
+### 8. Create with unknown card -> 404
+POST http://localhost:5100/api/listings
+Content-Type: application/json
+
+{ "userId": 2, "cardId": "xxx-999", "quantity": 1, "value": 1.00, "type": "WANT" }
+
+### 9. Close someone else's listing (listing 1 is user 2's) -> 403
+PUT http://localhost:5100/api/listings/1/close
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 10. Close an already closed listing (listing 3 is user 4's, CLOSED) -> 409
+PUT http://localhost:5100/api/listings/3/close
+Content-Type: application/json
+
+{ "userId": 4 }
+
+### 11. Close a listing that does not exist -> 404
+PUT http://localhost:5100/api/listings/99999/close
+Content-Type: application/json
+
+{ "userId": 2 }
+
+### 12. Close the listing created in test 6 -> 200, status CLOSED
+PUT http://localhost:5100/api/listings/{{newId}}/close
+Content-Type: application/json
+
+{ "userId": 2 }

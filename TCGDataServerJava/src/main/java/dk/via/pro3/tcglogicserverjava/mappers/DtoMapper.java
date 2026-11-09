@@ -8,6 +8,8 @@ import dk.via.pro3.tcglogicserverjava.entities.CollectionEntryEntity;
 import dk.via.tcg.grpc.CollectionEntryMessage;
 import dk.via.pro3.tcglogicserverjava.entities.TournamentEntity;
 import dk.via.tcg.grpc.TournamentResponse;
+import dk.via.pro3.tcglogicserverjava.entities.TradeListingEntity;
+import dk.via.tcg.grpc.ListingResponse;
 
 // Entity (database shape) -> DTO (gRPC message sent to T2)
 public final class DtoMapper {
@@ -61,5 +63,18 @@ public final class DtoMapper {
       builder.setWinnerId(tournament.getWinnerId());
     }
     return builder.build();
+  }
+
+  public static ListingResponse toListingResponse(TradeListingEntity listing) {
+    return ListingResponse.newBuilder()
+        .setId(listing.getId())
+        .setUserId(listing.getUserId())
+        .setCardId(listing.getCardId())
+        .setQuantity(listing.getQuantity())
+        .setValue(listing.getValue().toPlainString())        // money as text: "12.50"
+        .setType(listing.getType())
+        .setStatus(listing.getStatus())
+        .setCreatedAt(listing.getCreatedAt().toString())     // ISO-8601 UTC
+        .build();
   }
 }

@@ -34,6 +34,7 @@ internal class Program
         builder.Services.AddScoped<CardCatalogGrpcClient>();
         builder.Services.AddScoped<CollectionGrpcClient>();
         builder.Services.AddScoped<TournamentGrpcClient>();
+        builder.Services.AddScoped<TradeGrpcClient>();
 
         var app = builder.Build();
 
