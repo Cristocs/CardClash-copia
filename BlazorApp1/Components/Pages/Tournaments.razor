@@ -1,0 +1,236 @@
+@page "/tournaments"
+@rendermode InteractiveServer
+@using System.Net
+@using System.Net.Http.Json
+@using TCG.Shared.Dtos
+@inject HttpClient Http
+
+<PageTitle>Tournaments</PageTitle>
+
+<h1>Tournaments</h1>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+
+<h5>Create a tournament</h5>
+@* No login yet: the organizer id is typed by hand. Replace with the logged-in user later. *@
+<div class="d-flex flex-wrap gap-2 mb-4 align-items-end" style="max-width: 60rem;">
+    <div>
+        <label class="form-label small mb-0">Name</label>
+        <input class="form-control" @bind="newTournament.Name" placeholder="e.g. Copenhagen Weekly" />
+    </div>
+    <div style="max-width: 8rem;">
+        <label class="form-label small mb-0">Organizer id</label>
+        <input class="form-control" type="number" min="1" @bind="newTournament.OrganizerId" />
+    </div>
+    <div>
+        <label class="form-label small mb-0">Start</label>
+        <input class="form-control" type="datetime-local" @bind="newStartTime" />
+    </div>
+    <div style="max-width: 8rem;">
+        <label class="form-label small mb-0">Players</label>
+        <select class="form-select" @bind="newTournament.MaxPlayers">
+            @foreach (var count in PlayerCounts)
+            {
+                <option value="@count">@count</option>
+            }
+        </select>
+    </div>
+    <button class="btn btn-success" @onclick="CreateAsync" disabled="@isLoading">Create</button>
+</div>
+
+<div class="d-flex gap-2 mb-3 align-items-center" style="max-width: 24rem;">
+    <label class="form-label mb-0">Show</label>
+    <select class="form-select" @bind="statusFilter" @bind:after="LoadAsync">
+        <option value="">All</option>
+        <option value="REGISTRATION">Registration</option>
+        <option value="RUNNING">Running</option>
+        <option value="FINISHED">Finished</option>
+    </select>
+</div>
+
+@if (tournaments is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (tournaments.Count == 0)
+{
+    <p>No tournaments yet.</p>
+}
+else
+{
+    <table class="table table-sm" style="max-width: 60rem;">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Start</th>
+                <th>Players</th>
+                <th>Status</th>
+                <th>Winner</th>
+                <th style="width: 16rem;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in tournaments)
+            {
+                <tr>
+                    <td>@t.Id</td>
+                    <td>@t.Name</td>
+                    <td>@t.StartTime.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                    <td>@t.MaxPlayers</td>
+                    <td><span class="badge @StatusBadge(t.Status)">@t.Status</span></td>
+                    <td>@(t.WinnerId?.ToString() ?? "-")</td>
+                    <td>
+                        @if (t.Status == "REGISTRATION")
+                        {
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => StartAsync(t.Id)"
+                                    disabled="@isLoading">Start</button>
+                        }
+                        else if (t.Status == "RUNNING")
+                        {
+                            <div class="d-flex gap-1">
+                                <input class="form-control form-control-sm" type="number" min="1" style="max-width: 7rem;"
+                                       placeholder="Winner id" @bind="winnerInputs[t.Id]" />
+                                <button class="btn btn-sm btn-outline-success"
+                                        @onclick="() => FinishAsync(t.Id)" disabled="@isLoading">Finish</button>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private static readonly int[] PlayerCounts = [2, 4, 8, 16, 32, 64];
+
+    private List<TournamentDto>? tournaments;
+    private string statusFilter = "";
+    private CreateTournamentDto newTournament = NewForm();
+    private DateTime newStartTime = DateTime.Today.AddDays(7).AddHours(18);
+    private Dictionary<long, long?> winnerInputs = new();
+    private bool isLoading;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private static CreateTournamentDto NewForm() => new() { OrganizerId = 1, FormatId = "standard", MaxPlayers = 8 };
+
+    // GET api/tournaments (?status=...)
+    private async Task LoadAsync()
+    {
+        errorMessage = null;
+        isLoading = true;
+        try
+        {
+            var url = statusFilter == "" ? "api/tournaments" : $"api/tournaments?status={statusFilter}";
+            var response = await Http.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+            {
+                tournaments = await response.Content.ReadFromJsonAsync<List<TournamentDto>>();
+                foreach (var t in tournaments!)
+                    winnerInputs.TryAdd(t.Id, null);
+            }
+            else
+            {
+                tournaments = [];
+                errorMessage = await ErrorText(response);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            tournaments = [];
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // POST api/tournaments, then reload so the page shows what is in the DB
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newTournament.Name))
+        {
+            errorMessage = "Type a name for the tournament.";
+            return;
+        }
+
+        newTournament.StartTime = new DateTimeOffset(newStartTime);   // local time -> with offset, T2 sends it as UTC
+        if (await SendAsync(() => Http.PostAsJsonAsync("api/tournaments", newTournament)))
+        {
+            newTournament = NewForm();   // clear the form only if it worked
+            await LoadAsync();
+        }
+    }
+
+    private async Task StartAsync(long tournamentId) =>
+        await ChangeStatusAsync(tournamentId, new UpdateTournamentStatusDto { Status = "RUNNING" });
+
+    private async Task FinishAsync(long tournamentId)
+    {
+        if (winnerInputs.GetValueOrDefault(tournamentId) is not long winnerId)
+        {
+            errorMessage = "Type the winner's user id first.";
+            return;
+        }
+
+        await ChangeStatusAsync(tournamentId, new UpdateTournamentStatusDto { Status = "FINISHED", WinnerId = winnerId });
+    }
+
+    // PUT api/tournaments/{id}/status, then reload
+    private async Task ChangeStatusAsync(long tournamentId, UpdateTournamentStatusDto request)
+    {
+        if (await SendAsync(() => Http.PutAsJsonAsync($"api/tournaments/{tournamentId}/status", request)))
+            await LoadAsync();
+    }
+
+    // Sends a request; returns true if it worked, otherwise shows the error
+    private async Task<bool> SendAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        errorMessage = null;
+        isLoading = true;
+        try
+        {
+            var response = await send();
+            if (response.IsSuccessStatusCode)
+                return true;
+
+            errorMessage = await ErrorText(response);
+            return false;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return false;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "REGISTRATION" => "bg-primary",
+        "RUNNING" => "bg-warning text-dark",
+        "FINISHED" => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+
+    // HTTP error from T2 -> message for the user
+    private static async Task<string> ErrorText(HttpResponseMessage response) => response.StatusCode switch
+    {
+        HttpStatusCode.NotFound => "Tournament, organizer or winner not found.",
+        HttpStatusCode.BadRequest => "Invalid request: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.Conflict => "Not allowed: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.ServiceUnavailable => "The data server (T3) is not running.",
+        _ => $"Unexpected server error ({(int)response.StatusCode})."
+    };
+}

@@ -1,0 +1,61 @@
+### 1. All tournaments
+GET http://localhost:5100/api/tournaments
+
+### 2. Only tournaments open for registration
+GET http://localhost:5100/api/tournaments?status=REGISTRATION
+
+### 3. One tournament (id 1 comes from db/seed.sql)
+GET http://localhost:5100/api/tournaments/1
+
+### 4. Create a tournament (organizer 1 = "organizer" in db/seed.sql)
+POST http://localhost:5100/api/tournaments
+Content-Type: application/json
+
+{
+  "name": "Aarhus Friday Cup",
+  "organizerId": 1,
+  "formatId": "standard",
+  "startTime": "2026-12-04T17:00:00Z",
+  "maxPlayers": 16
+}
+
+### 5. Start it (use the id returned by request 4)
+PUT http://localhost:5100/api/tournaments/3/status
+Content-Type: application/json
+
+{
+  "status": "RUNNING"
+}
+
+### 6. Finish it with a winner (user 2 = "ash")
+PUT http://localhost:5100/api/tournaments/3/status
+Content-Type: application/json
+
+{
+  "status": "FINISHED",
+  "winnerId": 2
+}
+
+### 7. Error: 6 players is not allowed -> 400
+POST http://localhost:5100/api/tournaments
+Content-Type: application/json
+
+{
+  "name": "Bad size",
+  "organizerId": 1,
+  "formatId": "standard",
+  "startTime": "2026-12-04T17:00:00Z",
+  "maxPlayers": 6
+}
+
+### 8. Error: REGISTRATION straight to FINISHED -> 409
+PUT http://localhost:5100/api/tournaments/1/status
+Content-Type: application/json
+
+{
+  "status": "FINISHED",
+  "winnerId": 2
+}
+
+### 9. Error: tournament that does not exist -> 404
+GET http://localhost:5100/api/tournaments/9999
