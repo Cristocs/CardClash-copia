@@ -33,6 +33,7 @@ internal class Program
         // our wrappers that map gRPC messages to TCG.Shared types
         builder.Services.AddScoped<CardCatalogGrpcClient>();
         builder.Services.AddScoped<CollectionGrpcClient>();
+        builder.Services.AddScoped<TournamentGrpcClient>();
 
         var app = builder.Build();
 
