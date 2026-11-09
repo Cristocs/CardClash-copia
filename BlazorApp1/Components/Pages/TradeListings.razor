@@ -1,0 +1,247 @@
+﻿@page "/listings"
+@rendermode InteractiveServer
+@using System.Net
+@using System.Net.Http.Json
+@using TCG.Shared.Dtos
+@inject HttpClient Http
+
+<PageTitle>Trade listings</PageTitle>
+
+<h1>Trade listings</h1>
+
+@* No login yet: pick the user by hand. Replace with the logged-in user later. *@
+<div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
+    <label class="text-nowrap">Acting as user</label>
+    <input class="form-control" type="number" min="1" @bind="userId" />
+    <button class="btn btn-outline-secondary" @onclick="LoadAllAsync" disabled="@isLoading">Reload</button>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+@if (infoMessage is not null)
+{
+    <div class="alert alert-success">@infoMessage</div>
+}
+
+@* ── Market: open listings of everyone ── *@
+<h4 class="mt-4">Market</h4>
+<div class="d-flex gap-2 mb-2" style="max-width: 36rem;">
+    <input class="form-control" @bind="filterCardId" placeholder="Card id, e.g. me5-48 (empty = all)" />
+    <select class="form-select" style="max-width: 9rem;" @bind="filterType">
+        <option value="">HAVE + WANT</option>
+        <option value="HAVE">HAVE</option>
+        <option value="WANT">WANT</option>
+    </select>
+    <button class="btn btn-primary" @onclick="LoadMarketAsync" disabled="@isLoading">Search</button>
+</div>
+
+@if (market.Count == 0)
+{
+    <p>No open listings.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>#</th><th>Card</th><th>Qty</th><th>Value</th><th>Type</th><th>User</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var l in market)
+            {
+                <tr class="@(l.UserId == userId ? "table-info" : "")">
+                    <td>@l.Id</td>
+                    <td class="font-monospace">@l.CardId</td>
+                    <td>@l.Quantity</td>
+                    <td>@l.Value.ToString("0.00") €</td>
+                    <td><span class="badge @(l.Type == "HAVE" ? "bg-success" : "bg-primary")">@l.Type</span></td>
+                    <td>@l.UserId @(l.UserId == userId ? "(you)" : "")</td>
+                    <td>@l.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* ── Create a listing ── *@
+<h4 class="mt-4">New listing</h4>
+<div class="d-flex gap-2 mb-2 flex-wrap" style="max-width: 44rem;">
+    <input class="form-control" style="max-width: 14rem;" @bind="newListing.CardId" placeholder="Card id, e.g. me5-101" />
+    <input class="form-control" style="max-width: 6rem;" type="number" min="1" @bind="newListing.Quantity" title="Quantity" />
+    <input class="form-control" style="max-width: 8rem;" type="number" min="0" step="0.01" @bind="newListing.Value" title="Value in €" />
+    <select class="form-select" style="max-width: 8rem;" @bind="newListing.Type">
+        <option value="HAVE">HAVE</option>
+        <option value="WANT">WANT</option>
+    </select>
+    <button class="btn btn-success" @onclick="CreateAsync" disabled="@isLoading">Publish</button>
+</div>
+<small class="text-muted">HAVE = I offer this card. WANT = I am looking for this card.</small>
+
+@* ── My listings ── *@
+<h4 class="mt-4">My listings</h4>
+@if (mine.Count == 0)
+{
+    <p>User @userId has no listings.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>#</th><th>Card</th><th>Qty</th><th>Value</th><th>Type</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var l in mine)
+            {
+                <tr class="@(l.Status == "CLOSED" ? "text-muted" : "")">
+                    <td>@l.Id</td>
+                    <td class="font-monospace">@l.CardId</td>
+                    <td>@l.Quantity</td>
+                    <td>@l.Value.ToString("0.00") €</td>
+                    <td>@l.Type</td>
+                    <td>@l.Status</td>
+                    <td>
+                        @if (l.Status == "OPEN")
+                        {
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => CloseAsync(l.Id)" disabled="@isLoading">Close</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private long userId = 2;
+    private List<TradeListingDto> market = [];
+    private List<TradeListingDto> mine = [];
+
+    private string filterCardId = "";
+    private string filterType = "";
+
+    private CreateListingDto newListing = new();
+
+    private bool isLoading;
+    private string? errorMessage;
+    private string? infoMessage;
+
+    protected override async Task OnInitializedAsync() => await LoadAllAsync();
+
+    private async Task LoadAllAsync()
+    {
+        errorMessage = null;
+        await LoadMarketAsync();
+        await LoadMineAsync();
+    }
+
+    // GET api/listings?cardId=...&type=...
+    private async Task LoadMarketAsync()
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(filterCardId))
+            query.Add("cardId=" + Uri.EscapeDataString(filterCardId.Trim()));
+        if (filterType != "")
+            query.Add("type=" + filterType);
+
+        var url = "api/listings" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+        market = await GetListAsync(url) ?? market;
+    }
+
+    // GET api/users/{userId}/listings
+    private async Task LoadMineAsync()
+    {
+        mine = await GetListAsync($"api/users/{userId}/listings") ?? mine;
+    }
+
+    // POST api/listings
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newListing.CardId))
+        {
+            errorMessage = "Type a card id.";
+            return;
+        }
+
+        newListing.UserId = userId;
+        if (await SendAsync(() => Http.PostAsJsonAsync("api/listings", newListing)))
+        {
+            infoMessage = $"Listing for {newListing.CardId} published.";
+            newListing = new CreateListingDto();
+            await LoadAllAsync();
+        }
+    }
+
+    // PUT api/listings/{id}/close
+    private async Task CloseAsync(long listingId)
+    {
+        if (await SendAsync(() => Http.PutAsJsonAsync($"api/listings/{listingId}/close",
+                new CloseListingDto { UserId = userId })))
+        {
+            infoMessage = $"Listing {listingId} closed.";
+            await LoadAllAsync();
+        }
+    }
+
+    // GET that returns a list; shows the error and returns null if it fails
+    private async Task<List<TradeListingDto>?> GetListAsync(string url)
+    {
+        isLoading = true;
+        try
+        {
+            var response = await Http.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<TradeListingDto>>() ?? [];
+
+            errorMessage = await ErrorText(response);
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // POST/PUT; returns true if it worked, otherwise shows the error
+    private async Task<bool> SendAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        errorMessage = null;
+        infoMessage = null;
+        isLoading = true;
+        try
+        {
+            var response = await send();
+            if (response.IsSuccessStatusCode)
+                return true;
+
+            errorMessage = await ErrorText(response);
+            return false;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return false;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // HTTP error from T2 -> message for the user
+    private static async Task<string> ErrorText(HttpResponseMessage response) => response.StatusCode switch
+    {
+        HttpStatusCode.BadRequest => "Invalid request: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.Forbidden => "Not allowed: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.NotFound => "Not found: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.Conflict => "Not possible: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.ServiceUnavailable => "The data server (T3) is not running.",
+        _ => $"Unexpected server error ({(int)response.StatusCode})."
+    };
+}
