@@ -6,6 +6,8 @@ import dk.via.tcg.grpc.CardResponse;
 import dk.via.tcg.grpc.FormatResponse;
 import dk.via.pro3.tcglogicserverjava.entities.CollectionEntryEntity;
 import dk.via.tcg.grpc.CollectionEntryMessage;
+import dk.via.pro3.tcglogicserverjava.entities.TournamentEntity;
+import dk.via.tcg.grpc.TournamentResponse;
 
 // Entity (database shape) -> DTO (gRPC message sent to T2)
 public final class DtoMapper {
@@ -42,5 +44,22 @@ public final class DtoMapper {
         .setCardId(entry.getCardId())
         .setQuantity(entry.getQuantity())
         .build();
+  }
+
+  public static TournamentResponse toTournamentResponse(TournamentEntity tournament) {
+    TournamentResponse.Builder builder = TournamentResponse.newBuilder()
+        .setId(tournament.getId())
+        .setName(tournament.getName())
+        .setOrganizerId(tournament.getOrganizerId())
+        .setFormatId(tournament.getFormatId())
+        .setStartTime(tournament.getStartTime().toString())   // ISO-8601 UTC
+        .setMaxPlayers(tournament.getMaxPlayers())
+        .setStatus(tournament.getStatus())
+        .setCreatedAt(tournament.getCreatedAt().toString());
+    // winner_id is optional in the proto: only set it when there is a winner
+    if (tournament.getWinnerId() != null) {
+      builder.setWinnerId(tournament.getWinnerId());
+    }
+    return builder.build();
   }
 }
