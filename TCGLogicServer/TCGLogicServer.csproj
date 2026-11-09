@@ -8,15 +8,14 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.84.0" />
         <ProjectReference Include="..\TCG.Shared\TCG.Shared.csproj" />
 
         <PackageReference Include="Grpc.Net.Client" Version="2.84.0" />
         <PackageReference Include="Google.Protobuf" Version="3.36.2" />
         <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
 
-        <Protobuf Include="../Protos/*.proto"
-                  ProtoRoot="../Protos"
-                  GrpcServices="Client" />
+        <Protobuf Include="../Protos/*.proto" ProtoRoot="../Protos" GrpcServices="Client" />
     </ItemGroup>
 
 </Project>

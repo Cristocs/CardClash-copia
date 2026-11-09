@@ -1,19 +1,16 @@
-﻿using Grpc.Net.Client;
-using TCG.Grpc;
+﻿using TCG.Grpc;
 using TCG.Shared.Dtos;
 
 namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for collections
-public class CollectionGrpcClient : IDisposable
+public class CollectionGrpcClient
 {
-    private readonly GrpcChannel _channel;
     private readonly CollectionService.CollectionServiceClient _client;
 
-    public CollectionGrpcClient()
+    public CollectionGrpcClient(CollectionService.CollectionServiceClient client)
     {
-        _channel = GrpcChannel.ForAddress("http://localhost:5203");
-        _client = new CollectionService.CollectionServiceClient(_channel);
+        _client = client;
     }
 
     public async Task<CollectionDto> GetCollectionAsync(long userId)
@@ -41,6 +38,4 @@ public class CollectionGrpcClient : IDisposable
 
         return new CollectionEntryDto { CardId = response.CardId, Quantity = response.Quantity };
     }
-
-    public void Dispose() => _channel.Dispose();
 }
