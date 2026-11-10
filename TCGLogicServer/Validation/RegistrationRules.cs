@@ -32,30 +32,4 @@ public static class RegistrationRules
 
         return null;
     }
-
-    public static string? CheckSeeds(TournamentDto tournament, List<RegistrationDto> registrations, SetSeedsDto request)
-    {
-        if (tournament.Status != TournamentRules.Registration)
-            return "Seeds can only be set before the tournament starts";
-        
-        var registered = registrations.Select(r => r.UserId).ToHashSet();
-        var seeded = request.Seeds.Select(s => s.UserId).ToList();
-
-        if (seeded.Distinct().Count() != seeded.Count)
-            return "A player has two seeds";
-        
-        var notRegistered = seeded.FirstOrDefault(id => !registered.Contains(id));
-        if (notRegistered != 0)
-            return $"User {notRegistered} is not registered for this tournament";
-
-        if (seeded.Count != registered.Count)
-            return "Every registered player needs a seed";
-
-        var expected = Enumerable.Range(1, registered.Count);
-        if (!request.Seeds.Select(s => s.Seed).Order().SequenceEqual(expected))
-            return $"Seeds must be 1 to {registered.Count}, each used once";
-
-        return null;
-    }
-    
 }

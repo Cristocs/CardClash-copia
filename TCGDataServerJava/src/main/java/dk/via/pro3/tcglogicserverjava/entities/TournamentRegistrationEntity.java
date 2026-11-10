@@ -20,9 +20,6 @@ public class TournamentRegistrationEntity {
     @Column(name = "deck_id", nullable = false)
     private Long deckId;
 
-    @Column (name = "seed")
-    private Integer seed;  // null until admin sets the seeds
-
     @Column(name = "eliminated_in_round")
     private Integer eliminatedInRound;
 
@@ -52,10 +49,6 @@ public class TournamentRegistrationEntity {
         return deckId;
     }
 
-    public Integer getSeed(){
-        return seed;
-    }
-
     public Integer getEliminatedInRound(){
         return eliminatedInRound;
     }
@@ -63,11 +56,4 @@ public class TournamentRegistrationEntity {
     public Instant getRegisteredAt(){
         return registeredAt;
     }
-
-    public void setSeed(Integer seed){
-        this.seed = seed;
-
-    }
-
-
 }

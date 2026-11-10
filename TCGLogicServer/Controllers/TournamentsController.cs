@@ -123,22 +123,4 @@ public class TournamentsController : ControllerBase
         var created = await _tournamentClient.RegisterPlayerAsync(id, request);
         return CreatedAtAction(nameof(GetRegistrations), new { id }, created);
     }
-
-    // PUT /api/tournaments/1/seeds   body: { "seeds": [ { "userId": 2, "seed": 1 }, { "userId": 3, "seed": 2 } ] }
-    [HttpPut("{id:long}/seeds")]
-    public async Task<ActionResult<List<RegistrationDto>>> SetSeeds(long id, SetSeedsDto request)
-    {
-        if (id <= 0)
-            return BadRequest("Invalid tournament id");
-
-        var tournament = await _tournamentClient.GetTournamentAsync(id);
-        var registrations = await _tournamentClient.GetRegistrationsAsync(id);
-
-        // every registered player needs exactly one seed, numbered from 1 upwards
-        var error = RegistrationRules.CheckSeeds(tournament, registrations, request);
-        if (error is not null)
-            return BadRequest(error);
-
-        return Ok(await _tournamentClient.SetSeedsAsync(id, request));
-    }
 }

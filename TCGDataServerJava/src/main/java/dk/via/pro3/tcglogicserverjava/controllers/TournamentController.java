@@ -11,8 +11,6 @@ import org.springframework.grpc.server.service.GrpcService;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
-import java.util.HashSet;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 // gRPC entry point for tournament_service.proto. T2 calls this.
@@ -161,36 +159,6 @@ public class TournamentController extends TournamentServiceGrpc.TournamentServic
       responseObserver.onCompleted();
     } catch (Exception e) {
       responseObserver.onError(internal("Could not load registrations", e));
-    }
-  }
-
-  @Override
-  public void setSeeds(SetSeedsRequest request,
-                       StreamObserver<ListRegistrationsResponse> responseObserver) {
-    Set<Long> users = new HashSet<>();
-    Set<Integer> seeds = new HashSet<>();
-    for (SeedMessage seed : request.getSeedsList()) {
-      if (seed.getSeed() <= 0) {
-        responseObserver.onError(invalid("Seeds start at 1"));
-        return;
-      }
-      if (!users.add(seed.getUserId())) {
-        responseObserver.onError(invalid("User " + seed.getUserId() + " has two seeds"));
-        return;
-      }
-      if (!seeds.add(seed.getSeed())) {
-        responseObserver.onError(invalid("Seed " + seed.getSeed() + " is used twice"));
-        return;
-      }
-    }
-    try {
-      responseObserver.onNext(registrationDataService.setSeeds(
-              request.getTournamentId(), request.getSeedsList()));
-      responseObserver.onCompleted();
-    } catch (NoSuchElementException e) {
-      responseObserver.onError(Status.NOT_FOUND.withDescription(e.getMessage()).asRuntimeException());
-    } catch (Exception e) {
-      responseObserver.onError(internal("Could not save seeds", e));
     }
   }
 
