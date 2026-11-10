@@ -10,21 +10,14 @@ namespace TCGLogicServer.Controllers;
 public class TournamentsController : ControllerBase
 {
     private readonly TournamentGrpcClient _tournamentClient;
-    private readonly DeckGrpcClient _deckClient;
-    private readonly CardCatalogGrpcClient _cardClient;
-    private readonly DeckValidator _validator;
 
-    public TournamentsController(TournamentGrpcClient tournamentClient, DeckGrpcClient deckClient,
-        CardCatalogGrpcClient cardClient, DeckValidator validator)
+    public TournamentsController(TournamentGrpcClient tournamentClient)
     {
         _tournamentClient = tournamentClient;
-        _deckClient = deckClient;
-        _cardClient = cardClient;
-        _validator = validator;
     }
 
-    // GET /api/tournaments gives every tournament
-    // GET /api/tournaments?status=RUNNING gives only the running ones
+    // GET /api/tournaments              -> all tournaments
+    // GET /api/tournaments?status=RUNNING -> only running ones
     [HttpGet]
     public async Task<ActionResult<List<TournamentDto>>> GetTournaments(string? status)
     {
@@ -33,7 +26,7 @@ public class TournamentsController : ControllerBase
                                && status != TournamentRules.Finished)
             return BadRequest("Status must be REGISTRATION, RUNNING or FINISHED");
 
-        // if T3 fails, GrpcExceptionFilter turns the gRPC error into an HTTP error
+        // gRPC errors from T3 are turned into HTTP errors by GrpcExceptionFilter
         return Ok(await _tournamentClient.GetTournamentsAsync(status));
     }
 
@@ -66,7 +59,7 @@ public class TournamentsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid tournament id");
 
-        // read the current status first so the rules can check the change; a missing tournament gives 404
+        // read the current status first, so the rules can check the change (404 if it does not exist)
         var current = await _tournamentClient.GetTournamentAsync(id);
 
         var error = TournamentRules.CheckStatusChange(current.Status, request);
@@ -74,71 +67,5 @@ public class TournamentsController : ControllerBase
             return Conflict(error);
 
         return Ok(await _tournamentClient.UpdateStatusAsync(id, request));
-    }
-
-    // ── S1-11 Registration ──
-
-    // GET /api/tournaments/1/registrations
-    [HttpGet("{id:long}/registrations")]
-    public async Task<ActionResult<List<RegistrationDto>>> GetRegistrations(long id)
-    {
-        if (id <= 0)
-            return BadRequest("Invalid tournament id");
-
-        return Ok(await _tournamentClient.GetRegistrationsAsync(id));
-    }
-
-    // POST /api/tournaments/1/registrations   body: { "userId": 6, "deckId": 5 }
-    [HttpPost("{id:long}/registrations")]
-    public async Task<ActionResult<RegistrationDto>> Register(long id, RegisterPlayerDto request)
-    {
-        if (id <= 0 || request.UserId <= 0 || request.DeckId <= 0)
-            return BadRequest("Tournament, user and deck ids must be positive");
-
-        // if the tournament or the deck does not exist, the filter answers with a 404
-        var tournament = await _tournamentClient.GetTournamentAsync(id);
-        var registrations = await _tournamentClient.GetRegistrationsAsync(id);
-
-        // closed, full or already signed up is a conflict with the tournament's state
-        var error = RegistrationRules.CheckOpen(tournament, registrations, request.UserId);
-        if (error is not null)
-            return Conflict(error);
-
-        var deck = await _deckClient.GetDeckAsync(request.DeckId);
-
-        // the deck has to be the user's own and made for this tournament's format
-        error = RegistrationRules.CheckDeck(deck, request.UserId, tournament);
-        if (error is not null)
-            return BadRequest(error);
-
-        // registering always checks the deck against the format rules (UC5 includes UC6)
-        var cardIds = deck.Cards.Select(c => c.CardId).Distinct().ToList();
-        var cards = await _cardClient.GetCardsByIdsAsync(cardIds);
-        var format = await _cardClient.GetFormatAsync(tournament.FormatId);
-
-        var validation = _validator.Validate(deck.Cards, cards, format);
-        if (!validation.IsValid)
-            return BadRequest(validation);   // sends back every problem so the page can show them
-
-        var created = await _tournamentClient.RegisterPlayerAsync(id, request);
-        return CreatedAtAction(nameof(GetRegistrations), new { id }, created);
-    }
-
-    // PUT /api/tournaments/1/seeds   body: { "seeds": [ { "userId": 2, "seed": 1 }, { "userId": 3, "seed": 2 } ] }
-    [HttpPut("{id:long}/seeds")]
-    public async Task<ActionResult<List<RegistrationDto>>> SetSeeds(long id, SetSeedsDto request)
-    {
-        if (id <= 0)
-            return BadRequest("Invalid tournament id");
-
-        var tournament = await _tournamentClient.GetTournamentAsync(id);
-        var registrations = await _tournamentClient.GetRegistrationsAsync(id);
-
-        // every registered player needs exactly one seed, numbered from 1 upwards
-        var error = RegistrationRules.CheckSeeds(tournament, registrations, request);
-        if (error is not null)
-            return BadRequest(error);
-
-        return Ok(await _tournamentClient.SetSeedsAsync(id, request));
     }
 }
