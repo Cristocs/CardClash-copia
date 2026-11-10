@@ -57,6 +57,47 @@ public class TournamentGrpcClient
         var response = await _client.UpdateTournamentStatusAsync(grpcRequest);
         return ToDto(response);
     }
+    public async Task<RegistrationDto> RegisterPlayerAsync(long tournamentId, RegisterPlayerDto request)
+    {
+        var response = await _client.RegisterPlayerAsync(new RegisterPlayerRequest
+        {
+            TournamentId = tournamentId,
+            UserId = request.UserId,
+            DeckId = request.DeckId
+        });
+        return ToRegistrationDto(response);
+    }
+
+    public async Task<List<RegistrationDto>> GetRegistrationsAsync(long tournamentId)
+    {
+        var response = await _client.ListRegistrationsAsync(new IdRequest { Id = tournamentId });
+        return response.Registrations.Select(ToRegistrationDto).ToList();
+    }
+
+    public async Task<List<RegistrationDto>> SetSeedsAsync(long tournamentId, SetSeedsDto request)
+    {
+        var grpcRequest = new SetSeedsRequest { TournamentId = tournamentId };
+        grpcRequest.Seeds.AddRange(request.Seeds.Select(s => new SeedMessage
+        {
+            UserId = s.UserId,
+            Seed = s.Seed
+        }));
+
+        var response = await _client.SetSeedsAsync(grpcRequest);
+        return response.Registrations.Select(ToRegistrationDto).ToList();
+    }
+
+    // turns a registration from t3 into a DTO for blazor
+    private static RegistrationDto ToRegistrationDto(RegistrationResponse r) => new()
+    {
+        TournamentId = r.TournamentId,
+        UserId = r.UserId,
+        DeckId = r.DeckId,
+        Seed = r.HasSeed ? r.Seed : null,
+        EliminatedInRound = r.HasEliminatedInRound ? r.EliminatedInRound : null,
+        RegisteredAt = DateTimeOffset.Parse(r.RegisteredAt, CultureInfo.InvariantCulture)
+    };
+    
 
     // gRPC message -> DTO for Blazor
     private static TournamentDto ToDto(TournamentResponse t) => new()
