@@ -1,14 +1,18 @@
 package dk.via.pro3.tcglogicserverjava.controllers;
 
+import dk.via.pro3.tcglogicserverjava.services.RegistrationDataService;
 import dk.via.pro3.tcglogicserverjava.services.TournamentDataService;
 import dk.via.tcg.grpc.*;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.grpc.server.service.GrpcService;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.HashSet;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 // gRPC entry point for tournament_service.proto. T2 calls this.
@@ -21,9 +25,11 @@ public class TournamentController extends TournamentServiceGrpc.TournamentServic
   private static final Set<Integer> PLAYER_COUNTS = Set.of(2, 4, 8, 16, 32, 64);
 
   private final TournamentDataService tournamentDataService;
+  private final RegistrationDataService registrationDataService;
 
-  public TournamentController(TournamentDataService tournamentDataService) {
+  public TournamentController(TournamentDataService tournamentDataService, RegistrationDataService registrationDataService) {
     this.tournamentDataService = tournamentDataService;
+    this.registrationDataService = registrationDataService;
   }
 
   @Override
@@ -116,6 +122,75 @@ public class TournamentController extends TournamentServiceGrpc.TournamentServic
           .asRuntimeException());
     } catch (Exception e) {
       responseObserver.onError(internal("Could not update tournament", e));
+    }
+  }
+
+  // 11 registration
+
+  @Override
+  public void registerPlayer(RegisterPlayerRequest request,
+                             StreamObserver<RegistrationResponse> responseObserver) {
+    if (request.getTournamentId() <= 0 || request.getUserId() <= 0 || request.getDeckId() <= 0) {
+      responseObserver.onError(invalid("Tournament, user and deck ids must be positive"));
+      return;
+    }
+    try {
+      responseObserver.onNext(registrationDataService.registerPlayer(
+              request.getTournamentId(), request.getUserId(), request.getDeckId()));
+      responseObserver.onCompleted();
+    } catch (DuplicateKeyException e) {
+      // checked before DataIntegrityViolationException, because it is a more specific version of it
+      responseObserver.onError(Status.ALREADY_EXISTS
+              .withDescription("This user is already registered for the tournament")
+              .asRuntimeException());
+    } catch (DataIntegrityViolationException e) {
+      responseObserver.onError(Status.NOT_FOUND
+              .withDescription("Tournament, user or deck does not exist")
+              .asRuntimeException());
+    } catch (Exception e) {
+      responseObserver.onError(internal("Could not register player", e));
+    }
+  }
+
+  @Override
+  public void listRegistrations(IdRequest request,
+                                StreamObserver<ListRegistrationsResponse> responseObserver) {
+    try {
+      // request.getId() is the tournament id
+      responseObserver.onNext(registrationDataService.listRegistrations(request.getId()));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(internal("Could not load registrations", e));
+    }
+  }
+
+  @Override
+  public void setSeeds(SetSeedsRequest request,
+                       StreamObserver<ListRegistrationsResponse> responseObserver) {
+    Set<Long> users = new HashSet<>();
+    Set<Integer> seeds = new HashSet<>();
+    for (SeedMessage seed : request.getSeedsList()) {
+      if (seed.getSeed() <= 0) {
+        responseObserver.onError(invalid("Seeds start at 1"));
+        return;
+      }
+      if (!users.add(seed.getUserId())) {
+        responseObserver.onError(invalid("User " + seed.getUserId() + " has two seeds"));
+        return;
+      }
+      if (!seeds.add(seed.getSeed())) {
+        responseObserver.onError(invalid("Seed " + seed.getSeed() + " is used twice"));
+        return;
+      }
+    }
+    try {
+      responseObserver.onNext(registrationDataService.setSeeds(
+              request.getTournamentId(), request.getSeedsList()));
+      responseObserver.onCompleted();
+    } catch (NoSuchElementException e) {
+      responseObserver.onError(Status.NOT_FOUND.withDescription(e.getMessage()).asRuntimeException());
+    } catch (Exception e) {
+      responseObserver.onError(internal("Could not save seeds", e));
     }
   }
 

@@ -1,15 +1,7 @@
 package dk.via.pro3.tcglogicserverjava.mappers;
 
-import dk.via.pro3.tcglogicserverjava.entities.CardEntity;
-import dk.via.pro3.tcglogicserverjava.entities.FormatEntity;
-import dk.via.tcg.grpc.CardResponse;
-import dk.via.tcg.grpc.FormatResponse;
-import dk.via.pro3.tcglogicserverjava.entities.CollectionEntryEntity;
-import dk.via.tcg.grpc.CollectionEntryMessage;
-import dk.via.pro3.tcglogicserverjava.entities.TournamentEntity;
-import dk.via.tcg.grpc.TournamentResponse;
-import dk.via.pro3.tcglogicserverjava.entities.TradeListingEntity;
-import dk.via.tcg.grpc.ListingResponse;
+import dk.via.pro3.tcglogicserverjava.entities.*;
+import dk.via.tcg.grpc.*;
 
 // Entity (database shape) -> DTO (gRPC message sent to T2)
 public final class DtoMapper {
@@ -76,5 +68,22 @@ public final class DtoMapper {
         .setStatus(listing.getStatus())
         .setCreatedAt(listing.getCreatedAt().toString())     // ISO-8601 UTC
         .build();
+  }
+  // one registration row a gRPC message, then seed and eliminate round are only set when they have a value
+  public static RegistrationResponse toRegistrationResponse(TournamentRegistrationEntity registration){
+    RegistrationResponse.Builder builder = RegistrationResponse.newBuilder()
+            .setTournamentId(registration.getTournamentId())
+            .setUserId(registration.getUserId())
+            .setDeckId((registration.getDeckId()))
+            .setRegisteredAt(registration.getRegisteredAt().toString());
+
+    if(registration.getSeed() != null){
+      builder.setSeed(registration.getSeed());
+    }
+
+    if(registration.getEliminatedInRound() != null){
+      builder.setEliminatedInRound(registration.getEliminatedInRound());
+    }
+    return builder.build();
   }
 }
