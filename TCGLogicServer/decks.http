@@ -1,0 +1,67 @@
+﻿### 1. All decks of user 2 ("ash" in db/seed.sql has deck 1)
+GET http://localhost:5100/api/users/2/decks
+
+### 2. A user without decks gives an empty list (user 1 is the organizer)
+GET http://localhost:5100/api/users/1/decks
+
+### 3. One deck
+GET http://localhost:5100/api/decks/1
+
+### 4. A deck that does not exist gives 404
+GET http://localhost:5100/api/decks/999
+
+### 5. Save a new deck for user 2 (same cards as Demo-Decks/01-valid.json)
+POST http://localhost:5100/api/decks
+Content-Type: application/json
+
+{
+  "ownerId": 2,
+  "name": "Ash second deck",
+  "formatId": "standard",
+  "cards": [
+    { "cardId": "me5-48", "quantity": 4 },
+    { "cardId": "sv5-153", "quantity": 1 },
+    { "cardId": "sve-7", "quantity": 55 }
+  ]
+}
+
+### 6. A card that does not exist gives 404, and nothing is saved (the transaction is rolled back)
+POST http://localhost:5100/api/decks
+Content-Type: application/json
+
+{
+  "ownerId": 2,
+  "name": "Broken deck",
+  "formatId": "standard",
+  "cards": [
+    { "cardId": "me5-48", "quantity": 4 },
+    { "cardId": "abc-999", "quantity": 1 }
+  ]
+}
+
+### 7. The same card twice gives 400 (stopped in T2, never reaches T3)
+POST http://localhost:5100/api/decks
+Content-Type: application/json
+
+{
+  "ownerId": 2,
+  "name": "Double card",
+  "formatId": "standard",
+  "cards": [
+    { "cardId": "me5-48", "quantity": 2 },
+    { "cardId": "me5-48", "quantity": 2 }
+  ]
+}
+
+### 8. A user that does not exist gives 404
+POST http://localhost:5100/api/decks
+Content-Type: application/json
+
+{
+  "ownerId": 999,
+  "name": "Nobody's deck",
+  "formatId": "standard",
+  "cards": [
+    { "cardId": "me5-48", "quantity": 4 }
+  ]
+}
