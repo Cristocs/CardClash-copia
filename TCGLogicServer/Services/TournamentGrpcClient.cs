@@ -57,8 +57,35 @@ public class TournamentGrpcClient
         var response = await _client.UpdateTournamentStatusAsync(grpcRequest);
         return ToDto(response);
     }
+    public async Task<RegistrationDto> RegisterPlayerAsync(long tournamentId, RegisterPlayerDto request)
+    {
+        var response = await _client.RegisterPlayerAsync(new RegisterPlayerRequest
+        {
+            TournamentId = tournamentId,
+            UserId = request.UserId,
+            DeckId = request.DeckId
+        });
+        return ToRegistrationDto(response);
+    }
 
-    // gRPC message -> DTO for Blazor
+    public async Task<List<RegistrationDto>> GetRegistrationsAsync(long tournamentId)
+    {
+        var response = await _client.ListRegistrationsAsync(new IdRequest { Id = tournamentId });
+        return response.Registrations.Select(ToRegistrationDto).ToList();
+    }
+
+    // turns a registration from T3 into a DTO for Blazor
+    private static RegistrationDto ToRegistrationDto(RegistrationResponse r) => new()
+    {
+        TournamentId = r.TournamentId,
+        UserId = r.UserId,
+        DeckId = r.DeckId,
+        EliminatedInRound = r.HasEliminatedInRound ? r.EliminatedInRound : null,
+        RegisteredAt = DateTimeOffset.Parse(r.RegisteredAt, CultureInfo.InvariantCulture)
+    };
+    
+
+    // turns a tournament from T3 into a DTO for Blazor
     private static TournamentDto ToDto(TournamentResponse t) => new()
     {
         Id = t.Id,

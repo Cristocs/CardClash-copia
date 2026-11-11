@@ -1,17 +1,10 @@
 package dk.via.pro3.tcglogicserverjava.mappers;
 
-import dk.via.pro3.tcglogicserverjava.entities.CardEntity;
-import dk.via.pro3.tcglogicserverjava.entities.FormatEntity;
-import dk.via.tcg.grpc.CardResponse;
-import dk.via.tcg.grpc.FormatResponse;
-import dk.via.pro3.tcglogicserverjava.entities.CollectionEntryEntity;
-import dk.via.tcg.grpc.CollectionEntryMessage;
-import dk.via.pro3.tcglogicserverjava.entities.TournamentEntity;
-import dk.via.tcg.grpc.TournamentResponse;
-import dk.via.pro3.tcglogicserverjava.entities.TradeListingEntity;
-import dk.via.tcg.grpc.ListingResponse;
+import dk.via.pro3.tcglogicserverjava.entities.*;
+import dk.via.tcg.grpc.*;
+import java.util.List;
 
-// Entity (database shape) -> DTO (gRPC message sent to T2)
+// Turns entities (the database shape) into the gRPC messages sent to T2
 public final class DtoMapper {
 
   private DtoMapper() {
@@ -28,7 +21,7 @@ public final class DtoMapper {
         .setRegulationMark(card.getRegulationMark() == null ? "" : card.getRegulationMark().trim())
         .setSetCode(card.getSetCode())
         .setNumber(card.getNumber())
-        // series, set_name, set_id, release_date, card_code, rarity are not in the card table -> left as ""
+        // series, set_name, set_id, release_date, card_code, rarity are not in the card table, so they stay ""
         .build();
   }
 
@@ -65,6 +58,23 @@ public final class DtoMapper {
     return builder.build();
   }
 
+  // deck row, card lines into one message
+  public static DeckResponse toDeckResponse(DeckEntity deck, List<DeckEntryEntity> entries) {
+    return DeckResponse.newBuilder()
+            .setId(deck.getId())
+            .setOwnerId(deck.getOwnerId())
+            .setName(deck.getName())
+            .setFormatId(deck.getFormatId())
+            .addAllEntries(entries.stream()
+                    .map(e -> DeckEntryMessage.newBuilder()
+                            .setCardId(e.getCardId())
+                            .setQuantity(e.getQuantity())
+                            .build())
+                    .toList())
+            .setCreatedAt(deck.getCreatedAt().toString())   // ISO-8601 UTC, e.g. 2026-11-09T19:30:00Z
+            .build();
+  }
+
   public static ListingResponse toListingResponse(TradeListingEntity listing) {
     return ListingResponse.newBuilder()
         .setId(listing.getId())
@@ -76,5 +86,19 @@ public final class DtoMapper {
         .setStatus(listing.getStatus())
         .setCreatedAt(listing.getCreatedAt().toString())     // ISO-8601 UTC
         .build();
+  }
+
+  // One registration row as a gRPC message. The eliminated round is only sent when it has a value.
+  public static RegistrationResponse toRegistrationResponse(TournamentRegistrationEntity registration){
+    RegistrationResponse.Builder builder = RegistrationResponse.newBuilder()
+            .setTournamentId(registration.getTournamentId())
+            .setUserId(registration.getUserId())
+            .setDeckId((registration.getDeckId()))
+            .setRegisteredAt(registration.getRegisteredAt().toString());
+
+    if(registration.getEliminatedInRound() != null){
+      builder.setEliminatedInRound(registration.getEliminatedInRound());
+    }
+    return builder.build();
   }
 }
