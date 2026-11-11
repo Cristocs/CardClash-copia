@@ -9,6 +9,7 @@ import dk.via.tcg.grpc.RegistrationResponse;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
 
 import java.util.List;
 
@@ -41,5 +42,23 @@ public class RegistrationDataService {
                         .map(DtoMapper::toRegistrationResponse)
                         .toList())
                 .build();
+    }
+
+    // returns empty if the user is not registered for this tournament
+    // throws IllegalStateException if they have already withdrawn
+    @Transactional
+    public Optional<RegistrationResponse> withdrawPlayer(long tournamentId, long userId) {
+        Optional<TournamentRegistrationEntity> found =
+                registrationRepository.findById(new TournamentRegistrationId(tournamentId, userId));
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        TournamentRegistrationEntity registration = found.get();
+        if (registration.isWithdrawn()) {
+            throw new IllegalStateException("This user has already withdrawn");
+        }
+        // the row stays, so their results so far still count in the standings
+        registration.setWithdrawn(true);
+        return Optional.of(DtoMapper.toRegistrationResponse(registrationRepository.saveAndFlush(registration)));
     }
 }
