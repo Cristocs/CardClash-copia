@@ -27,13 +27,8 @@
 
 @* ── Market: open listings of everyone ── *@
 <h4 class="mt-4">Market</h4>
-<div class="d-flex gap-2 mb-2" style="max-width: 36rem;">
+<div class="d-flex gap-2 mb-2" style="max-width: 30rem;">
     <input class="form-control" @bind="filterCardId" placeholder="Card id, e.g. me5-48 (empty = all)" />
-    <select class="form-select" style="max-width: 9rem;" @bind="filterType">
-        <option value="">HAVE + WANT</option>
-        <option value="HAVE">HAVE</option>
-        <option value="WANT">WANT</option>
-    </select>
     <button class="btn btn-primary" @onclick="LoadMarketAsync" disabled="@isLoading">Search</button>
 </div>
 
@@ -45,7 +40,7 @@ else
 {
     <table class="table table-sm">
         <thead>
-            <tr><th>#</th><th>Card</th><th>Qty</th><th>Value</th><th>Type</th><th>User</th><th>Created</th></tr>
+            <tr><th>#</th><th>Card</th><th>Qty</th><th>User</th><th>Created</th></tr>
         </thead>
         <tbody>
             @foreach (var l in market)
@@ -54,8 +49,6 @@ else
                     <td>@l.Id</td>
                     <td class="font-monospace">@l.CardId</td>
                     <td>@l.Quantity</td>
-                    <td>@l.Value.ToString("0.00") €</td>
-                    <td><span class="badge @(l.Type == "HAVE" ? "bg-success" : "bg-primary")">@l.Type</span></td>
                     <td>@l.UserId @(l.UserId == userId ? "(you)" : "")</td>
                     <td>@l.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                 </tr>
@@ -64,21 +57,16 @@ else
     </table>
 }
 
-@* ── Create a listing ── *@
+@* ── Put a card up for trade (UC13) ── *@
 <h4 class="mt-4">New listing</h4>
-<div class="d-flex gap-2 mb-2 flex-wrap" style="max-width: 44rem;">
+<div class="d-flex gap-2 mb-2 flex-wrap" style="max-width: 30rem;">
     <input class="form-control" style="max-width: 14rem;" @bind="newListing.CardId" placeholder="Card id, e.g. me5-101" />
     <input class="form-control" style="max-width: 6rem;" type="number" min="1" @bind="newListing.Quantity" title="Quantity" />
-    <input class="form-control" style="max-width: 8rem;" type="number" min="0" step="0.01" @bind="newListing.Value" title="Value in €" />
-    <select class="form-select" style="max-width: 8rem;" @bind="newListing.Type">
-        <option value="HAVE">HAVE</option>
-        <option value="WANT">WANT</option>
-    </select>
     <button class="btn btn-success" @onclick="CreateAsync" disabled="@isLoading">Publish</button>
 </div>
-<small class="text-muted">HAVE = I offer this card. WANT = I am looking for this card.</small>
+<small class="text-muted">Other users can make an offer with one of their own cards. No money is involved.</small>
 
-@* ── My listings ── *@
+@* ── My listings: edit (UC14) or close ── *@
 <h4 class="mt-4">My listings</h4>
 @if (mine.Count == 0)
 {
@@ -88,26 +76,43 @@ else
 {
     <table class="table table-sm">
         <thead>
-            <tr><th>#</th><th>Card</th><th>Qty</th><th>Value</th><th>Type</th><th>Status</th><th></th></tr>
+            <tr><th>#</th><th>Card</th><th>Qty</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var l in mine)
             {
-                <tr class="@(l.Status == "CLOSED" ? "text-muted" : "")">
-                    <td>@l.Id</td>
-                    <td class="font-monospace">@l.CardId</td>
-                    <td>@l.Quantity</td>
-                    <td>@l.Value.ToString("0.00") €</td>
-                    <td>@l.Type</td>
-                    <td>@l.Status</td>
-                    <td>
-                        @if (l.Status == "OPEN")
-                        {
-                            <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => CloseAsync(l.Id)" disabled="@isLoading">Close</button>
-                        }
-                    </td>
-                </tr>
+                @if (editingId == l.Id)
+                {
+                    @* This row is being edited *@
+                    <tr>
+                        <td>@l.Id</td>
+                        <td><input class="form-control form-control-sm" @bind="editForm.CardId" /></td>
+                        <td style="width: 6rem;"><input class="form-control form-control-sm" type="number" min="1" @bind="editForm.Quantity" /></td>
+                        <td>@l.Status</td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-primary" @onclick="() => SaveEditAsync(l.Id)" disabled="@isLoading">Save</button>
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="CancelEdit">Cancel</button>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="@(l.Status == "CLOSED" ? "text-muted" : "")">
+                        <td>@l.Id</td>
+                        <td class="font-monospace">@l.CardId</td>
+                        <td>@l.Quantity</td>
+                        <td>@l.Status</td>
+                        <td class="text-nowrap">
+                            @if (l.Status == "OPEN")
+                            {
+                                <button class="btn btn-sm btn-outline-primary"
+                                        @onclick="() => StartEdit(l)" disabled="@isLoading">Edit</button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => CloseAsync(l.Id)" disabled="@isLoading">Close</button>
+                            }
+                        </td>
+                    </tr>
+                }
             }
         </tbody>
     </table>
@@ -119,9 +124,12 @@ else
     private List<TradeListingDto> mine = [];
 
     private string filterCardId = "";
-    private string filterType = "";
 
     private CreateListingDto newListing = new();
+
+    // Which listing is being edited (null = none) and the values in its form
+    private long? editingId;
+    private UpdateListingDto editForm = new();
 
     private bool isLoading;
     private string? errorMessage;
@@ -132,20 +140,17 @@ else
     private async Task LoadAllAsync()
     {
         errorMessage = null;
+        editingId = null;
         await LoadMarketAsync();
         await LoadMineAsync();
     }
 
-    // GET api/listings?cardId=...&type=...
+    // GET api/listings?cardId=...
     private async Task LoadMarketAsync()
     {
-        var query = new List<string>();
-        if (!string.IsNullOrWhiteSpace(filterCardId))
-            query.Add("cardId=" + Uri.EscapeDataString(filterCardId.Trim()));
-        if (filterType != "")
-            query.Add("type=" + filterType);
-
-        var url = "api/listings" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+        var url = string.IsNullOrWhiteSpace(filterCardId)
+            ? "api/listings"
+            : "api/listings?cardId=" + Uri.EscapeDataString(filterCardId.Trim());
         market = await GetListAsync(url) ?? market;
     }
 
@@ -169,6 +174,34 @@ else
         {
             infoMessage = $"Listing for {newListing.CardId} published.";
             newListing = new CreateListingDto();
+            await LoadAllAsync();
+        }
+    }
+
+    // Turns a row into a small form with its current values
+    private void StartEdit(TradeListingDto listing)
+    {
+        errorMessage = null;
+        infoMessage = null;
+        editingId = listing.Id;
+        editForm = new UpdateListingDto { CardId = listing.CardId, Quantity = listing.Quantity };
+    }
+
+    private void CancelEdit() => editingId = null;
+
+    // PUT api/listings/{id}
+    private async Task SaveEditAsync(long listingId)
+    {
+        if (string.IsNullOrWhiteSpace(editForm.CardId))
+        {
+            errorMessage = "Type a card id.";
+            return;
+        }
+
+        editForm.UserId = userId;
+        if (await SendAsync(() => Http.PutAsJsonAsync($"api/listings/{listingId}", editForm)))
+        {
+            infoMessage = $"Listing {listingId} updated.";
             await LoadAllAsync();
         }
     }

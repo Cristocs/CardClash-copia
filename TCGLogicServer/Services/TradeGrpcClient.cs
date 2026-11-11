@@ -5,7 +5,7 @@ using TCG.Shared.Dtos;
 namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for trading.
-// S1-13 (Cristobal): listings. S1-14 (trades) and S1-15 (ratings) add their methods here.
+// Listings: S1-13 (Cristobal). Trades (#48, Claudiu) add their methods here.
 public class TradeGrpcClient
 {
     private readonly TradeService.TradeServiceClient _client;
@@ -15,16 +15,14 @@ public class TradeGrpcClient
         _client = client;
     }
 
-    // ── Listings (S1-13) ──
+    // ── Listings ──
 
-    // cardId / type null = no filter
-    public async Task<List<TradeListingDto>> GetOpenListingsAsync(string? cardId, string? type)
+    // cardId null = every card
+    public async Task<List<TradeListingDto>> GetOpenListingsAsync(string? cardId)
     {
         var request = new ListOpenListingsRequest();
         if (cardId is not null)
             request.CardId = cardId;
-        if (type is not null)
-            request.Type = type;
 
         var response = await _client.ListOpenListingsAsync(request);
         return response.Listings.Select(ToDto).ToList();
@@ -42,9 +40,19 @@ public class TradeGrpcClient
         {
             UserId = request.UserId,
             CardId = request.CardId.Trim(),
-            Quantity = request.Quantity,
-            Value = request.Value.ToString("0.00", CultureInfo.InvariantCulture),  // money as text: "12.50"
-            Type = request.Type
+            Quantity = request.Quantity
+        });
+        return ToDto(response);
+    }
+
+    // UC14: change the card and the quantity of an open listing
+    public async Task<TradeListingDto> UpdateListingAsync(long listingId, UpdateListingDto request)
+    {
+        var response = await _client.UpdateListingAsync(new UpdateListingRequest
+        {
+            ListingId = listingId,
+            CardId = request.CardId.Trim(),
+            Quantity = request.Quantity
         });
         return ToDto(response);
     }
@@ -62,8 +70,6 @@ public class TradeGrpcClient
         UserId = l.UserId,
         CardId = l.CardId,
         Quantity = l.Quantity,
-        Value = decimal.Parse(l.Value, CultureInfo.InvariantCulture),
-        Type = l.Type,
         Status = l.Status,
         CreatedAt = DateTimeOffset.Parse(l.CreatedAt, CultureInfo.InvariantCulture)
     };
