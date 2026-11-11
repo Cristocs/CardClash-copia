@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-// Users and games. Slice S1-07 (Angel).
+// Users and their role (USER or ADMIN). Slice #41 (Angel).
 package tcg.users;
 
 option csharp_namespace = "TCG.Grpc";
@@ -12,11 +12,11 @@ import "common.proto";
 service UserService {
   rpc CreateUser (CreateUserRequest) returns (UserResponse);
   rpc GetUserById (tcg.common.IdRequest) returns (UserResponse);
-  // For login (next sprint): T2 compares the password with password_hash.
+  // For login: T2 compares the password with password_hash.
   rpc GetUserByUsername (GetUserByUsernameRequest) returns (UserResponse);
-  rpc ListGames (tcg.common.Empty) returns (ListGamesResponse);
 }
 
+// New users are always USER. Admins are set directly in the database.
 message CreateUserRequest {
   string username = 1;
   string email = 2;
@@ -34,13 +34,5 @@ message UserResponse {
   string email = 3;
   string password_hash = 4;
   string created_at = 5;     // ISO-8601 UTC
-}
-
-message GameMessage {
-  string id = 1;             // "pokemon"
-  string name = 2;
-}
-
-message ListGamesResponse {
-  repeated GameMessage games = 1;
+  string role = 6;           // USER | ADMIN
 }

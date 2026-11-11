@@ -1,18 +1,24 @@
-
 syntax = "proto3";
 
+// Cards and formats. Formats are managed by admins (UC3). Pokémon only.
 package tcg.cards;
 
 option csharp_namespace = "TCG.Grpc";
 option java_multiple_files = true;
 option java_package = "dk.via.tcg.grpc";
 
-service CardService {
-  rpc GetCardsByIds (GetCardsByIdsRequest)
-      returns (GetCardsByIdsResponse);
+import "common.proto";
 
-  rpc GetFormat (GetFormatRequest)
-      returns (FormatResponse);
+service CardService {
+  rpc GetCardsByIds (GetCardsByIdsRequest) returns (GetCardsByIdsResponse);
+
+  // ── Formats ──
+  // GetFormatRequest.name = the format id, e.g. "standard"
+  rpc GetFormat (GetFormatRequest) returns (FormatResponse);
+  rpc ListFormats (tcg.common.Empty) returns (ListFormatsResponse);
+  rpc CreateFormat (FormatRequest) returns (FormatResponse);
+  // FormatRequest.id picks the format to change
+  rpc UpdateFormat (FormatRequest) returns (FormatResponse);
 }
 
 message GetCardsByIdsRequest {
@@ -28,7 +34,7 @@ message CardResponse {
   string name = 2;
   string supertype = 3;
   repeated string subtypes = 4;
-  string regulation_mark = 5;
+  string regulation_mark = 5;  // "" = no mark (Basic Energy)
 
   string series = 6;
   string set_name = 7;
@@ -44,9 +50,23 @@ message GetFormatRequest {
   string name = 1;
 }
 
+// name = the format id ("standard"), kept as "name" so the PoC code keeps working.
 message FormatResponse {
   string name = 1;
   repeated string allowed_regulation_marks = 2;
+  int32 deck_size = 3;
+  int32 max_copies = 4;
+  int32 max_ace_spec = 5;
 }
 
+message ListFormatsResponse {
+  repeated FormatResponse formats = 1;
+}
 
+message FormatRequest {
+  string id = 1;                          // "standard"
+  int32 deck_size = 2;
+  int32 max_copies = 3;
+  int32 max_ace_spec = 4;
+  repeated string legal_marks = 5;        // e.g. ["H", "I", "J"]
+}

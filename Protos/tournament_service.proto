@@ -1,7 +1,8 @@
 syntax = "proto3";
 
-// Tournaments, registrations and the single-elimination bracket.
-// Slices S1-10 (Ania), S1-11 (Claudiu), S1-12 (Angel).
+// Swiss tournaments: registrations with each player's record, rounds and matches.
+// Standings and pairings are worked out in T2; T3 only stores them.
+// Slices: tournament (Ania), registration (Claudiu), rounds + matches #46 (Angel).
 package tcg.tournaments;
 
 option csharp_namespace = "TCG.Grpc";
@@ -11,23 +12,26 @@ option java_package = "dk.via.tcg.grpc";
 import "common.proto";
 
 service TournamentService {
-  // ── S1-10 Tournament ──
+  // ── Tournament ──
   rpc CreateTournament (CreateTournamentRequest) returns (TournamentResponse);
   rpc GetTournament (tcg.common.IdRequest) returns (TournamentResponse);
   rpc ListTournaments (ListTournamentsRequest) returns (ListTournamentsResponse);
   rpc UpdateTournamentStatus (UpdateTournamentStatusRequest) returns (TournamentResponse);
 
-  // ── S1-11 Registration ──
+  // ── Registration ──
   rpc RegisterPlayer (RegisterPlayerRequest) returns (RegistrationResponse);
-  // IdRequest.id = tournament id
+  // IdRequest.id = tournament id. Includes each player's record (for standings in T2).
   rpc ListRegistrations (tcg.common.IdRequest) returns (ListRegistrationsResponse);
-  rpc SetSeeds (SetSeedsRequest) returns (ListRegistrationsResponse);
+  // UC7. The player stays in the list with withdrawn = true and is not paired again.
+  rpc WithdrawPlayer (WithdrawPlayerRequest) returns (RegistrationResponse);
 
-  // ── S1-12 Round + Match ──
-  // Saves the round and all its matches in one transaction.
+  // ── Rounds + matches ──
+  // Saves the round and all its pairings in one transaction.
   rpc CreateRound (CreateRoundRequest) returns (RoundResponse);
-  // IdRequest.id = tournament id. All rounds with their matches.
-  rpc GetBracket (tcg.common.IdRequest) returns (BracketResponse);
+  // IdRequest.id = tournament id. Every round with its matches, ordered by round_number.
+  rpc GetRounds (tcg.common.IdRequest) returns (ListRoundsResponse);
+  rpc UpdateRoundStatus (UpdateRoundStatusRequest) returns (RoundResponse);
+  // Saves the result and updates both players' record in the same transaction.
   rpc UpdateMatchResult (UpdateMatchResultRequest) returns (MatchResponse);
 }
 
@@ -38,7 +42,7 @@ message CreateTournamentRequest {
   int64 organizer_id = 2;
   string format_id = 3;
   string start_time = 4;     // ISO-8601 UTC
-  int32 max_players = 5;     // 2, 4, 8, 16, 32 or 64
+  int32 max_players = 5;     // any number from 2
 }
 
 message TournamentResponse {
@@ -49,7 +53,7 @@ message TournamentResponse {
   string start_time = 5;
   int32 max_players = 6;
   string status = 7;         // REGISTRATION | RUNNING | FINISHED
-  optional int64 winner_id = 8;
+  optional int64 winner_id = 8;  // top of the final standings, set with FINISHED
   string created_at = 9;
 }
 
@@ -75,54 +79,55 @@ message RegisterPlayerRequest {
   int64 deck_id = 3;         // already validated by T2 against the tournament's format
 }
 
+// Points are not stored here: T2 computes them from the record (win 3, draw 1, loss 0).
 message RegistrationResponse {
+  reserved 4, 5;
+  reserved "seed", "eliminated_in_round";
+
   int64 tournament_id = 1;
   int64 user_id = 2;
   int64 deck_id = 3;
-  optional int32 seed = 4;
-  optional int32 eliminated_in_round = 5;
   string registered_at = 6;
+  int32 wins = 7;            // a bye counts as a win
+  int32 losses = 8;
+  int32 draws = 9;
+  bool withdrawn = 10;
 }
 
 message ListRegistrationsResponse {
   repeated RegistrationResponse registrations = 1;
 }
 
-message SeedMessage {
-  int64 user_id = 1;
-  int32 seed = 2;
-}
-
-message SetSeedsRequest {
+message WithdrawPlayerRequest {
   int64 tournament_id = 1;
-  repeated SeedMessage seeds = 2;
+  int64 user_id = 2;
 }
 
-// ── Round + Match ──
+// ── Rounds + matches ──
 
+// No player2 = a bye. A bye can happen in any round. T3 saves it as BYE with
+// player1 as the winner and adds a win to player1's record in the same transaction.
 message CreateMatchMessage {
-  int32 bracket_position = 1;
-  optional int64 player1_id = 2;  // unset until the previous round's winner moves in
-  optional int64 player2_id = 3;  // unset in round 1 = bye
-  string status = 4;              // PENDING | BYE
+  int32 table_number = 1;
+  int64 player1_id = 2;
+  optional int64 player2_id = 3;
 }
 
 message CreateRoundRequest {
   int64 tournament_id = 1;
-  int32 round_number = 2;
-  string name = 3;                // "Round of 64" ... "Final"
-  repeated CreateMatchMessage matches = 4;
+  int32 round_number = 2;    // shown as "Round 1", "Round 2"...
+  repeated CreateMatchMessage matches = 3;
 }
 
 message MatchResponse {
   int64 id = 1;
   int64 round_id = 2;
-  int32 bracket_position = 3;
-  optional int64 player1_id = 4;
-  optional int64 player2_id = 5;
-  int32 player1_wins = 6;
+  int32 table_number = 3;
+  int64 player1_id = 4;
+  optional int64 player2_id = 5;  // unset = bye
+  int32 player1_wins = 6;         // games won, best of 3
   int32 player2_wins = 7;
-  optional int64 winner_id = 8;
+  optional int64 winner_id = 8;   // unset when the match is a draw or not played yet
   string status = 9;              // PENDING | BYE | FINISHED
 }
 
@@ -130,19 +135,24 @@ message RoundResponse {
   int64 id = 1;
   int64 tournament_id = 2;
   int32 round_number = 3;
-  string name = 4;
-  string status = 5;              // PENDING | RUNNING | FINISHED
-  repeated MatchResponse matches = 6;
+  string status = 4;              // PENDING | RUNNING | FINISHED
+  repeated MatchResponse matches = 5;
 }
 
-message BracketResponse {
+message ListRoundsResponse {
   int64 tournament_id = 1;
   repeated RoundResponse rounds = 2;  // ordered by round_number
 }
 
+message UpdateRoundStatusRequest {
+  int64 round_id = 1;
+  string status = 2;              // PENDING | RUNNING | FINISHED
+}
+
+// Rejected if the match is already FINISHED or a BYE, so a record is never counted twice.
 message UpdateMatchResultRequest {
   int64 match_id = 1;
   int32 player1_wins = 2;
   int32 player2_wins = 3;
-  int64 winner_id = 4;            // T3 also sets status = FINISHED
+  optional int64 winner_id = 4;   // unset = draw. T3 sets status = FINISHED
 }
