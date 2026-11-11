@@ -33,14 +33,6 @@ public final class DtoMapper {
         .build();
   }
 
-  public static CollectionEntryMessage toCollectionEntryMessage(CollectionEntryEntity entry) {
-    return CollectionEntryMessage.newBuilder()
-        .setUserId(entry.getUserId())
-        .setCardId(entry.getCardId())
-        .setQuantity(entry.getQuantity())
-        .build();
-  }
-
   public static TournamentResponse toTournamentResponse(TournamentEntity tournament) {
     TournamentResponse.Builder builder = TournamentResponse.newBuilder()
         .setId(tournament.getId())
