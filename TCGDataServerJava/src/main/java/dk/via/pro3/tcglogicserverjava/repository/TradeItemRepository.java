@@ -12,4 +12,7 @@ public interface TradeItemRepository extends JpaRepository<TradeItemEntity, Long
 
     // loads the items of several trades in one query, used when listing a user trade
     List<TradeItemEntity> findByTradeIdIn(Collection<Long> tradeIds);
+
+    // every trade item that points at this listing, used to decline the other offers when one is accepted
+    List<TradeItemEntity> findByListingId(Long listingId);
 }
