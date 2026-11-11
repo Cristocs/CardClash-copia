@@ -2,10 +2,10 @@ package dk.via.pro3.tcglogicserverjava.entities;
 
 import jakarta.persistence.*;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
-// One row of the "trade_listing" table: a user offers (HAVE) or looks for (WANT) a card
+// One row of the "trade_listing" table: a user puts a card up for trade (UC13).
+// No value and no HAVE/WANT: trading is card for card.
 @Entity
 @Table(name = "trade_listing")
 public class TradeListingEntity {
@@ -24,12 +24,6 @@ public class TradeListingEntity {
   @Column(name = "quantity", nullable = false)
   private int quantity;
 
-  @Column(name = "value", nullable = false, precision = 10, scale = 2)
-  private BigDecimal value;                // money: BigDecimal, never double
-
-  @Column(name = "type", nullable = false)
-  private String type;                     // HAVE | WANT
-
   @Column(name = "status", nullable = false)
   private String status;                   // OPEN | CLOSED
 
@@ -41,12 +35,10 @@ public class TradeListingEntity {
   }
 
   // A new listing always starts OPEN
-  public TradeListingEntity(Long userId, String cardId, int quantity, BigDecimal value, String type) {
+  public TradeListingEntity(Long userId, String cardId, int quantity) {
     this.userId = userId;
     this.cardId = cardId;
     this.quantity = quantity;
-    this.value = value;
-    this.type = type;
     this.status = "OPEN";
     this.createdAt = Instant.now();
   }
@@ -55,10 +47,11 @@ public class TradeListingEntity {
   public Long getUserId() { return userId; }
   public String getCardId() { return cardId; }
   public int getQuantity() { return quantity; }
-  public BigDecimal getValue() { return value; }
-  public String getType() { return type; }
   public String getStatus() { return status; }
   public Instant getCreatedAt() { return createdAt; }
 
+  // UC14: the owner can change the card and the quantity while the listing is OPEN
+  public void setCardId(String cardId) { this.cardId = cardId; }
+  public void setQuantity(int quantity) { this.quantity = quantity; }
   public void setStatus(String status) { this.status = status; }
 }
