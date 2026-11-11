@@ -74,13 +74,16 @@ public class TournamentGrpcClient
         return response.Registrations.Select(ToRegistrationDto).ToList();
     }
 
-    // turns a registration from T3 into a DTO for Blazor
+    // turns a registration from t3 into a DTO for Blazor, with the player Swiss record
     private static RegistrationDto ToRegistrationDto(RegistrationResponse r) => new()
     {
         TournamentId = r.TournamentId,
         UserId = r.UserId,
         DeckId = r.DeckId,
-        EliminatedInRound = r.HasEliminatedInRound ? r.EliminatedInRound : null,
+        Wins = r.Wins,
+        Losses = r.Losses,
+        Draws = r.Draws,
+        Withdrawn = r.Withdrawn,
         RegisteredAt = DateTimeOffset.Parse(r.RegisteredAt, CultureInfo.InvariantCulture)
     };
     
