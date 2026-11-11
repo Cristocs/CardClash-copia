@@ -91,4 +91,34 @@ public final class DtoMapper {
             .setWithdrawn(registration.isWithdrawn())
             .build();
   }
+  // one trade with both of its cards as a gRPC message. completed_at is only sent once both users confirmed
+  public static TradeResponse toTradeResponse(TradeEntity trade, List<TradeItemEntity> items) {
+    TradeResponse.Builder builder = TradeResponse.newBuilder()
+            .setId(trade.getId())
+            .setOffererId(trade.getOffererId())
+            .setReceiverId(trade.getReceiverId())
+            .setStatus(trade.getStatus())
+            .setCreatedAt(trade.getCreatedAt().toString())     // ISO-8601 UTC
+            .setOffererConfirmed(trade.isOffererConfirmed())
+            .setReceiverConfirmed(trade.isReceiverConfirmed())
+            .addAllItems(items.stream().map(DtoMapper::toTradeItemMessage).toList());
+
+    if (trade.getCompletedAt() != null) {
+      builder.setCompletedAt(trade.getCompletedAt().toString());
+    }
+    return builder.build();
+  }
+
+  // one card in a trade. listing_id is only sent on the listed card.
+  public static TradeItemMessage toTradeItemMessage(TradeItemEntity item) {
+    TradeItemMessage.Builder builder = TradeItemMessage.newBuilder()
+            .setFromUserId(item.getFromUserId())
+            .setCardId(item.getCardId())
+            .setQuantity(item.getQuantity());
+
+    if (item.getListingId() != null) {
+      builder.setListingId(item.getListingId());
+    }
+    return builder.build();
+  }
 }
