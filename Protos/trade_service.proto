@@ -1,6 +1,7 @@
 syntax = "proto3";
 
-// Listings, trades and ratings. Slices S1-13 (Cristobal), S1-14 (Claudiu), S1-15 (Ania).
+// Card-for-card trading: listings, offers, and both users confirming the swap.
+// No money, no value. Slices: listings S1-13 (Cristobal), trades #48 (Claudiu).
 package tcg.trades;
 
 option csharp_namespace = "TCG.Grpc";
@@ -10,81 +11,95 @@ option java_package = "dk.via.tcg.grpc";
 import "common.proto";
 
 service TradeService {
-  // ── S1-13 Listing ──
+  // ── Listings ──
   rpc CreateListing (CreateListingRequest) returns (ListingResponse);
   rpc ListOpenListings (ListOpenListingsRequest) returns (ListListingsResponse);
   // IdRequest.id = user id
   rpc ListListingsByUser (tcg.common.IdRequest) returns (ListListingsResponse);
+  // UC14. Only while the listing is OPEN.
+  rpc UpdateListing (UpdateListingRequest) returns (ListingResponse);
   // IdRequest.id = listing id
   rpc CloseListing (tcg.common.IdRequest) returns (ListingResponse);
 
-  // ── S1-14 Trade + items ──
-  // Saves the trade and all its items in one transaction.
+  // ── Trades ──
+  // An offer: the listing's card from the receiver, one of the offerer's cards in exchange.
+  // Saves the trade and its items in one transaction.
   rpc CreateTrade (CreateTradeRequest) returns (TradeResponse);
   rpc GetTrade (tcg.common.IdRequest) returns (TradeResponse);
   // IdRequest.id = user id (as offerer or receiver)
   rpc ListTradesByUser (tcg.common.IdRequest) returns (ListTradesResponse);
+  // ACCEPTED, DECLINED or CANCELLED. Completing goes through ConfirmTrade.
   rpc UpdateTradeStatus (UpdateTradeStatusRequest) returns (TradeResponse);
-
-  // ── S1-15 Rating ──
-  rpc CreateRating (CreateRatingRequest) returns (RatingResponse);
-  // IdRequest.id = the rated user's id
-  rpc ListRatingsForUser (tcg.common.IdRequest) returns (ListRatingsResponse);
+  // One user confirms the cards were swapped. When both have confirmed, T3 sets
+  // COMPLETED + completed_at and closes the listing, in the same transaction.
+  rpc ConfirmTrade (ConfirmTradeRequest) returns (TradeResponse);
 }
 
-// ── Listing ──
+// ── Listings ──
 
 message CreateListingRequest {
+  reserved 4, 5;
+  reserved "value", "type";
+
   int64 user_id = 1;
   string card_id = 2;
   int32 quantity = 3;
-  string value = 4;          // decimal as text, e.g. "12.50"
-  string type = 5;           // HAVE | WANT
 }
 
 message ListingResponse {
+  reserved 5, 6;
+  reserved "value", "type";
+
   int64 id = 1;
   int64 user_id = 2;
   string card_id = 3;
   int32 quantity = 4;
-  string value = 5;
-  string type = 6;
   string status = 7;         // OPEN | CLOSED
   string created_at = 8;
 }
 
 message ListOpenListingsRequest {
+  reserved 2;
+  reserved "type";
+
   optional string card_id = 1;  // unset = every card
-  optional string type = 2;     // unset = HAVE and WANT
 }
 
 message ListListingsResponse {
   repeated ListingResponse listings = 1;
 }
 
-// ── Trade ──
+message UpdateListingRequest {
+  int64 listing_id = 1;
+  string card_id = 2;
+  int32 quantity = 3;
+}
+
+// ── Trades ──
 
 message TradeItemMessage {
   int64 from_user_id = 1;
   string card_id = 2;
-  optional int64 listing_id = 3;
+  optional int64 listing_id = 3;  // set on the listing's card
   int32 quantity = 4;
 }
 
 message CreateTradeRequest {
   int64 offerer_id = 1;
-  int64 receiver_id = 2;
-  repeated TradeItemMessage items = 3;
+  int64 receiver_id = 2;     // the listing's owner
+  repeated TradeItemMessage items = 3;  // the listing's card + the offered card
 }
 
 message TradeResponse {
   int64 id = 1;
   int64 offerer_id = 2;
   int64 receiver_id = 3;
-  string status = 4;         // PROPOSED | ACCEPTED | COMPLETED | CANCELLED
+  string status = 4;         // PROPOSED | ACCEPTED | DECLINED | CANCELLED | COMPLETED
   string created_at = 5;
   optional string completed_at = 6;
   repeated TradeItemMessage items = 7;
+  bool offerer_confirmed = 8;
+  bool receiver_confirmed = 9;
 }
 
 message ListTradesResponse {
@@ -93,28 +108,10 @@ message ListTradesResponse {
 
 message UpdateTradeStatusRequest {
   int64 trade_id = 1;
-  string status = 2;         // T3 sets completed_at when status = COMPLETED (the DB requires it)
+  string status = 2;         // ACCEPTED | DECLINED | CANCELLED
 }
 
-// ── Rating ──
-
-message CreateRatingRequest {
+message ConfirmTradeRequest {
   int64 trade_id = 1;
-  int64 rater_id = 2;
-  int64 rated_id = 3;
-  int32 score = 4;           // 1 to 5
-  optional string comment = 5;
-}
-
-message RatingResponse {
-  int64 trade_id = 1;
-  int64 rater_id = 2;
-  int64 rated_id = 3;
-  int32 score = 4;
-  optional string comment = 5;
-  string created_at = 6;
-}
-
-message ListRatingsResponse {
-  repeated RatingResponse ratings = 1;
+  int64 user_id = 2;         // the offerer or the receiver
 }
