@@ -162,6 +162,34 @@ public class TournamentController extends TournamentServiceGrpc.TournamentServic
     }
   }
 
+  //the player leaves the tournament and is not paired in later rounds
+  @Override
+  public void withdrawPlayer(WithdrawPlayerRequest request,
+                             StreamObserver<RegistrationResponse> responseObserver) {
+    if (request.getTournamentId() <= 0 || request.getUserId() <= 0) {
+      responseObserver.onError(invalid("Tournament and user ids must be positive"));
+      return;
+    }
+    try {
+      registrationDataService.withdrawPlayer(request.getTournamentId(), request.getUserId())
+              .ifPresentOrElse(
+                      registration -> {
+                        responseObserver.onNext(registration);
+                        responseObserver.onCompleted();
+                      },
+                      () -> responseObserver.onError(Status.NOT_FOUND
+                              .withDescription("This user is not registered for the tournament")
+                              .asRuntimeException()));
+    } catch (IllegalStateException e) {
+      // they already withdrew
+      responseObserver.onError(Status.FAILED_PRECONDITION
+              .withDescription(e.getMessage())
+              .asRuntimeException());
+    } catch (Exception e) {
+      responseObserver.onError(internal("Could not withdraw player", e));
+    }
+  }
+
   private static RuntimeException invalid(String message) {
     return Status.INVALID_ARGUMENT.withDescription(message).asRuntimeException();
   }

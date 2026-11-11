@@ -78,17 +78,17 @@ public final class DtoMapper {
         .build();
   }
 
-  // One registration row as a gRPC message. The eliminated round is only sent when it has a value.
-  public static RegistrationResponse toRegistrationResponse(TournamentRegistrationEntity registration){
-    RegistrationResponse.Builder builder = RegistrationResponse.newBuilder()
+  // one registration row as a gRPC message, with the players swiss record
+  public static RegistrationResponse toRegistrationResponse(TournamentRegistrationEntity registration) {
+    return RegistrationResponse.newBuilder()
             .setTournamentId(registration.getTournamentId())
             .setUserId(registration.getUserId())
-            .setDeckId((registration.getDeckId()))
-            .setRegisteredAt(registration.getRegisteredAt().toString());
-
-    if(registration.getEliminatedInRound() != null){
-      builder.setEliminatedInRound(registration.getEliminatedInRound());
-    }
-    return builder.build();
+            .setDeckId(registration.getDeckId())
+            .setRegisteredAt(registration.getRegisteredAt().toString())   // ISO-8601 UTC
+            .setWins(registration.getWins())
+            .setLosses(registration.getLosses())
+            .setDraws(registration.getDraws())
+            .setWithdrawn(registration.isWithdrawn())
+            .build();
   }
 }
