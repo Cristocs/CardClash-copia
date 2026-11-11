@@ -81,8 +81,6 @@ public final class DtoMapper {
         .setUserId(listing.getUserId())
         .setCardId(listing.getCardId())
         .setQuantity(listing.getQuantity())
-        .setValue(listing.getValue().toPlainString())        // money as text: "12.50"
-        .setType(listing.getType())
         .setStatus(listing.getStatus())
         .setCreatedAt(listing.getCreatedAt().toString())     // ISO-8601 UTC
         .build();
