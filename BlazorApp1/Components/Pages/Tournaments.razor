@@ -30,13 +30,7 @@
         <input class="form-control" type="datetime-local" @bind="newStartTime" />
     </div>
     <div style="max-width: 8rem;">
-        <label class="form-label small mb-0">Players</label>
-        <select class="form-select" @bind="newTournament.MaxPlayers">
-            @foreach (var count in PlayerCounts)
-            {
-                <option value="@count">@count</option>
-            }
-        </select>
+        <input class="form-control" type="number" min="2" @bind="newTournament.MaxPlayers" />
     </div>
     <button class="btn btn-success" @onclick="CreateAsync" disabled="@isLoading">Create</button>
 </div>
@@ -107,7 +101,6 @@ else
 }
 
 @code {
-    private static readonly int[] PlayerCounts = [2, 4, 8, 16, 32, 64];
 
     private List<TournamentDto>? tournaments;
     private string statusFilter = "";

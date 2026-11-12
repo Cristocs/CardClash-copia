@@ -7,5 +7,5 @@ public class CreateTournamentDto
     public long OrganizerId { get; set; }
     public string FormatId { get; set; } = "standard";
     public DateTimeOffset StartTime { get; set; }
-    public int MaxPlayers { get; set; } = 8;    // 2, 4, 8, 16, 32 or 64
+    public int MaxPlayers { get; set; } = 8;    // any number from 2 (Swiss)
 }

@@ -8,8 +8,9 @@ public static class TournamentRules
     public const string Registration = "REGISTRATION";
     public const string Running = "RUNNING";
     public const string Finished = "FINISHED";
-
-    public static readonly int[] AllowedPlayerCounts = [2, 4, 8, 16, 32, 64];
+    
+    // Swiss works with any number of players, so there is only a minimum
+    public const int MinPlayers = 2;
 
     // Returns an error message, or null if the new tournament is fine
     public static string? CheckCreate(CreateTournamentDto request, DateTimeOffset now)
@@ -23,8 +24,8 @@ public static class TournamentRules
         if (string.IsNullOrWhiteSpace(request.FormatId))
             return "Format is required";
 
-        if (!AllowedPlayerCounts.Contains(request.MaxPlayers))
-            return "Max players must be 2, 4, 8, 16, 32 or 64";
+        if (request.MaxPlayers < MinPlayers)
+            return $"A tournament needs at least {MinPlayers} players";
 
         if (request.StartTime <= now)
             return "Start time must be in the future";
@@ -32,7 +33,8 @@ public static class TournamentRules
         return null;
     }
 
-    // Single elimination only moves forward: REGISTRATION -> RUNNING -> FINISHED.
+    // A tournament only moves forward: REGISTRATION -> RUNNING -> FINISHED.
+    // Swiss rounds are played while it is RUNNING; nobody is knocked out.
     // Returns an error message, or null if the change is allowed.
     public static string? CheckStatusChange(string currentStatus, UpdateTournamentStatusDto request)
     {
