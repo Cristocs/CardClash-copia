@@ -36,16 +36,28 @@ Content-Type: application/json
   "winnerId": 2
 }
 
-### 7. Error: 6 players is not allowed -> 400
+### 7. Swiss: 6 players is fine now -> 201
 POST http://localhost:5100/api/tournaments
 Content-Type: application/json
 
 {
-  "name": "Bad size",
+  "name": "Swiss size test",
   "organizerId": 1,
   "formatId": "standard",
   "startTime": "2026-12-04T17:00:00Z",
   "maxPlayers": 6
+}
+
+### 7b. Error: fewer than 2 players -> 400
+POST http://localhost:5100/api/tournaments
+Content-Type: application/json
+
+{
+  "name": "Too small",
+  "organizerId": 1,
+  "formatId": "standard",
+  "startTime": "2026-12-04T17:00:00Z",
+  "maxPlayers": 1
 }
 
 ### 8. Error: REGISTRATION straight to FINISHED -> 409

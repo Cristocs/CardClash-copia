@@ -23,14 +23,27 @@ public class TournamentRulesTests
         Assert.That(TournamentRules.CheckCreate(ValidTournament(), Now), Is.Null);
     }
 
+    [TestCase(-4)]
     [TestCase(0)]
-    [TestCase(6)]
-    [TestCase(128)]
-    public void Create_PlayerCountNotPowerOfTwoUpTo64_IsRejected(int maxPlayers)
+    [TestCase(1)]
+    public void Create_FewerThanTwoPlayers_IsRejected(int maxPlayers)
     {
         var request = ValidTournament();
         request.MaxPlayers = maxPlayers;
         Assert.That(TournamentRules.CheckCreate(request, Now), Is.Not.Null);
+    }
+
+    // Swiss: any number from 2 is fine, not only powers of two
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(6)]
+    [TestCase(7)]
+    [TestCase(128)]
+    public void Create_AnyPlayerCountFromTwo_IsAllowed(int maxPlayers)
+    {
+        var request = ValidTournament();
+        request.MaxPlayers = maxPlayers;
+        Assert.That(TournamentRules.CheckCreate(request, Now), Is.Null);
     }
 
     [Test]

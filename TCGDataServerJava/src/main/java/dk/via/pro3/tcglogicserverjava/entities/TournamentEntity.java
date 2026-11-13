@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.Instant;
 
-// One row of the "tournament" table (single elimination, 2 to 64 players)
+// One row of the "tournament" table (Swiss: any number of players from 2)
 @Entity
 @Table(name = "tournament")
 public class TournamentEntity {
@@ -27,7 +27,7 @@ public class TournamentEntity {
   private Instant startTime;
 
   @Column(name = "max_players", nullable = false)
-  private int maxPlayers;                  // 2, 4, 8, 16, 32 or 64
+  private int maxPlayers;                  // any number from 2 (Swiss)
 
   @Column(name = "status", nullable = false)
   private String status;                   // REGISTRATION | RUNNING | FINISHED

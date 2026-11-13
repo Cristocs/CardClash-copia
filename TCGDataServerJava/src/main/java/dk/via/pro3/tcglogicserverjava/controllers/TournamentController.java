@@ -20,7 +20,7 @@ import java.util.Set;
 public class TournamentController extends TournamentServiceGrpc.TournamentServiceImplBase {
 
   private static final Set<String> STATUSES = Set.of("REGISTRATION", "RUNNING", "FINISHED");
-  private static final Set<Integer> PLAYER_COUNTS = Set.of(2, 4, 8, 16, 32, 64);
+  private static final int MIN_PLAYERS = 2;  // Swiss: any number of players from 2
 
   private final TournamentDataService tournamentDataService;
   private final RegistrationDataService registrationDataService;
@@ -37,8 +37,8 @@ public class TournamentController extends TournamentServiceGrpc.TournamentServic
       responseObserver.onError(invalid("Name cannot be empty"));
       return;
     }
-    if (!PLAYER_COUNTS.contains(request.getMaxPlayers())) {
-      responseObserver.onError(invalid("Max players must be 2, 4, 8, 16, 32 or 64"));
+    if (request.getMaxPlayers() < MIN_PLAYERS) {
+      responseObserver.onError(invalid("A tournament needs at least " + MIN_PLAYERS + " players"));
       return;
     }
     Instant startTime;
