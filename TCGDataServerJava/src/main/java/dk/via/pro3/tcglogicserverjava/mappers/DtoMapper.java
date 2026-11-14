@@ -29,7 +29,9 @@ public final class DtoMapper {
     return FormatResponse.newBuilder()
         .setName(format.getId())
         .addAllAllowedRegulationMarks(format.getLegalMarks())
-        // deck_size, max_copies, max_ace_spec exist in the DB but not in the proto yet
+        .setDeckSize(format.getDeckSize())
+        .setMaxCopies(format.getMaxCopies())
+        .setMaxAceSpec(format.getMaxAceSpec())
         .build();
   }
 
