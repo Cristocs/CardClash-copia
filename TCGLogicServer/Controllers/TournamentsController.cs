@@ -123,4 +123,26 @@ public class TournamentsController : ControllerBase
         var created = await _tournamentClient.RegisterPlayerAsync(id, request);
         return CreatedAtAction(nameof(GetRegistrations), new { id }, created);
     }
+
+    // ── R-35 Withdraw (UC7) ──
+
+    // POST /api/tournaments/1/withdraw   body: { "userId": 4 }
+    // Before the start the spot is freed; after the start the results so far stay
+    // and the player is not paired again (the Swiss pairing skips withdrawn players).
+    [HttpPost("{id:long}/withdraw")]
+    public async Task<ActionResult<RegistrationDto>> Withdraw(long id, WithdrawPlayerDto request)
+    {
+        if (id <= 0 || request.UserId <= 0)
+            return BadRequest("Tournament and user ids must be positive");
+
+        // a missing tournament gives 404 through the filter
+        var tournament = await _tournamentClient.GetTournamentAsync(id);
+        var registrations = await _tournamentClient.GetRegistrationsAsync(id);
+
+        var error = RegistrationRules.CheckWithdraw(tournament, registrations, request.UserId);
+        if (error is not null)
+            return error.Contains("not registered") ? NotFound(error) : Conflict(error);
+
+        return Ok(await _tournamentClient.WithdrawPlayerAsync(id, request.UserId));
+    }
 }

@@ -74,6 +74,17 @@ public class TournamentGrpcClient
         return response.Registrations.Select(ToRegistrationDto).ToList();
     }
 
+    // UC7: the player leaves; T3 keeps the row (and the results so far) and marks it withdrawn
+    public async Task<RegistrationDto> WithdrawPlayerAsync(long tournamentId, long userId)
+    {
+        var response = await _client.WithdrawPlayerAsync(new WithdrawPlayerRequest
+        {
+            TournamentId = tournamentId,
+            UserId = userId
+        });
+        return ToRegistrationDto(response);
+    }
+
     // turns a registration from t3 into a DTO for Blazor, with the player Swiss record
     private static RegistrationDto ToRegistrationDto(RegistrationResponse r) => new()
     {
