@@ -212,8 +212,9 @@ create table if not exists trade (
   receiver_confirmed boolean not null default false,
   created_at         timestamptz not null default now(),
   completed_at       timestamptz,          -- set when both have confirmed
-  check (offerer_id <> receiver_id),
-  check ((status = 'COMPLETED') = (completed_at is not null))
+    check ((status = 'COMPLETED') = (completed_at is not null)),
+    constraint trade_completed_needs_both
+    check ((status = 'COMPLETED') = (offerer_confirmed and receiver_confirmed))
 );
 
 create index if not exists trade_offerer_idx  on trade (offerer_id);
