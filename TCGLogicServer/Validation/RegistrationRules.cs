@@ -15,12 +15,30 @@ public static class RegistrationRules
         if(registrations.Any(r => r.UserId == userId))
             return "This user is already registered";
         
-        if(registrations.Count >= tournament.MaxPlayers)
+        // players who withdrew before the start free up their spot (UC7)
+        if(registrations.Count(r => !r.Withdrawn) >= tournament.MaxPlayers)
             return "The tournament is full";
         
         return null;
 
     }
+    // UC7: can this user withdraw? Returns an error message, or null if yes.
+    // Only your own registration (the userId is the player who leaves), and not once the tournament is over.
+    public static string? CheckWithdraw(TournamentDto tournament, List<RegistrationDto> registrations, long userId)
+    {
+        if (tournament.Status == TournamentRules.Finished)
+            return "The tournament has already finished";
+
+        var registration = registrations.FirstOrDefault(r => r.UserId == userId);
+        if (registration is null)
+            return "This user is not registered for the tournament";
+
+        if (registration.Withdrawn)
+            return "This user has already withdrawn";
+
+        return null;
+    }
+
     //checks that the deck is the users own and that is built for the tournaments format, returns a message or null if deck can be used
     public static string? CheckDeck(DeckDto deck, long userId, TournamentDto tournament)
     {

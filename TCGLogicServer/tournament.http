@@ -71,3 +71,27 @@ Content-Type: application/json
 
 ### 9. Error: tournament that does not exist -> 404
 GET http://localhost:5100/api/tournaments/9999
+
+### 10. Withdraw user 4 from tournament 1 (UC7, tournament still in REGISTRATION -> frees the spot)
+POST http://localhost:5100/api/tournaments/1/withdraw
+Content-Type: application/json
+
+{
+  "userId": 4
+}
+
+### 11. Error: withdraw again -> 409
+POST http://localhost:5100/api/tournaments/1/withdraw
+Content-Type: application/json
+
+{
+  "userId": 4
+}
+
+### 12. Error: user not registered in the tournament -> 404
+POST http://localhost:5100/api/tournaments/1/withdraw
+Content-Type: application/json
+
+{
+  "userId": 6
+}
