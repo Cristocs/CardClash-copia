@@ -1,0 +1,113 @@
+# Run the reset SQL in Supabase first (it's in the R-33 PR description),
+# then run the requests in order. Offers get ids 4 and 6 after a reset.
+
+### 1. Trades of user 2 (ash), gives 200 with trade 2 in it
+GET http://localhost:5100/api/users/2/trades
+
+### 2. One trade, gives 200
+GET http://localhost:5100/api/trades/2
+
+### 3. A trade that doesn't exist, gives 404
+GET http://localhost:5100/api/trades/999
+
+### 4. Misty (3) offers an energy card for ash's listing 1, gives 201 and PROPOSED
+POST http://localhost:5100/api/listings/1/offers
+Content-Type: application/json
+
+{ "offererId": 3, "cardId": "sve-7", "quantity": 1 }
+
+### 5. Ash makes an offer on his own listing, gives 403
+POST http://localhost:5100/api/listings/1/offers
+Content-Type: application/json
+
+{ "offererId": 2, "cardId": "sve-7", "quantity": 1 }
+
+### 6. Offer on a closed listing, gives 404
+POST http://localhost:5100/api/listings/3/offers
+Content-Type: application/json
+
+{ "offererId": 3, "cardId": "sve-7", "quantity": 1 }
+
+### 7. Offer without a card, gives 400
+POST http://localhost:5100/api/listings/1/offers
+Content-Type: application/json
+
+{ "offererId": 3, "cardId": "", "quantity": 1 }
+
+### 8. Offer with a card that doesn't exist, gives 404 from T3 and nothing is saved
+POST http://localhost:5100/api/listings/1/offers
+Content-Type: application/json
+
+{ "offererId": 3, "cardId": "no-such-card", "quantity": 1 }
+
+### 9. Misty offers for dawn's listing 4, to test cancelling, gives 201
+POST http://localhost:5100/api/listings/4/offers
+Content-Type: application/json
+
+{ "offererId": 3, "cardId": "sve-7", "quantity": 2 }
+
+### 10. Misty cancels that offer, gives 200 and CANCELLED
+PUT http://localhost:5100/api/trades/6/cancel
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 11. Cancelling it again, gives 409
+PUT http://localhost:5100/api/trades/6/cancel
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 12. Misty tries to accept her own offer, gives 403 (only the listing owner answers)
+PUT http://localhost:5100/api/trades/4/accept
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 13. Ash accepts misty's offer, gives 200 and ACCEPTED
+PUT http://localhost:5100/api/trades/4/accept
+Content-Type: application/json
+
+{ "userId": 2 }
+
+### 14. Dawn's offer on the same listing was declined automatically, gives 200 and DECLINED
+GET http://localhost:5100/api/trades/2
+
+### 15. Ash accepts again, gives 409
+PUT http://localhost:5100/api/trades/4/accept
+Content-Type: application/json
+
+{ "userId": 2 }
+
+### 16. Gary (6) is not in the trade and tries to confirm, gives 403
+PUT http://localhost:5100/api/trades/4/confirm
+Content-Type: application/json
+
+{ "userId": 6 }
+
+### 17. Misty confirms, gives 200, still ACCEPTED, offererConfirmed true
+PUT http://localhost:5100/api/trades/4/confirm
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 18. Misty confirms again, gives 409
+PUT http://localhost:5100/api/trades/4/confirm
+Content-Type: application/json
+
+{ "userId": 3 }
+
+### 19. Ash confirms, gives 200, COMPLETED with completedAt
+PUT http://localhost:5100/api/trades/4/confirm
+Content-Type: application/json
+
+{ "userId": 2 }
+
+### 20. Listing 1 is no longer open, so me5-48 only shows the other listings
+GET http://localhost:5100/api/listings?cardId=me5-48
+
+### 21. Cancelling a completed trade, gives 409
+PUT http://localhost:5100/api/trades/4/cancel
+Content-Type: application/json
+
+{ "userId": 3 }
