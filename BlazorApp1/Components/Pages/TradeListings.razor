@@ -40,7 +40,7 @@ else
 {
     <table class="table table-sm">
         <thead>
-            <tr><th>#</th><th>Card</th><th>Qty</th><th>User</th><th>Created</th></tr>
+            <tr><th>#</th><th>Card</th><th>Qty</th><th>User</th><th>Created</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var l in market)
@@ -51,7 +51,34 @@ else
                     <td>@l.Quantity</td>
                     <td>@l.UserId @(l.UserId == userId ? "(you)" : "")</td>
                     <td>@l.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-nowrap">
+                        @* You can't make an offer on your own listing *@
+                        @if (l.UserId != userId && offeringId != l.Id)
+                        {
+                            <button class="btn btn-sm btn-outline-success"
+                                    @onclick="() => StartOffer(l.Id)" disabled="@isLoading">Make offer</button>
+                        }
+                    </td>
                 </tr>
+                @if (offeringId == l.Id)
+                {
+                    @* Small form under the listing: which of your cards you give in exchange *@
+                    <tr class="table-light">
+                        <td></td>
+                        <td colspan="5">
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <span class="text-nowrap">You offer</span>
+                                <input class="form-control form-control-sm" style="max-width: 12rem;"
+                                       @bind="offerForm.CardId" placeholder="Your card, e.g. sv5-153" />
+                                <input class="form-control form-control-sm" style="max-width: 5rem;"
+                                       type="number" min="1" @bind="offerForm.Quantity" title="Quantity" />
+                                <span class="text-nowrap">for @l.Quantity × <span class="font-monospace">@l.CardId</span></span>
+                                <button class="btn btn-sm btn-success" @onclick="() => SendOfferAsync(l.Id)" disabled="@isLoading">Send offer</button>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="CancelOffer">Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
             }
         </tbody>
     </table>
@@ -130,6 +157,10 @@ else
     // Which listing is being edited (null = none) and the values in its form
     private long? editingId;
     private UpdateListingDto editForm = new();
+    
+    // Which listing we are making an offer on (null = none) and the card we give in exchange
+    private long? offeringId;
+    private MakeOfferDto offerForm = new();
 
     private bool isLoading;
     private string? errorMessage;
@@ -141,6 +172,7 @@ else
     {
         errorMessage = null;
         editingId = null;
+        offeringId = null;
         await LoadMarketAsync();
         await LoadMineAsync();
     }
@@ -216,7 +248,35 @@ else
             await LoadAllAsync();
         }
     }
+    // Opens the offer form under a listing
+    private void StartOffer(long listingId)
+    {
+        errorMessage = null;
+        infoMessage = null;
+        editingId = null;
+        offeringId = listingId;
+        offerForm = new MakeOfferDto { Quantity = 1 };
+    }
 
+    private void CancelOffer() => offeringId = null;
+
+    // POST api/listings/{id}/offers (UC15: offer one of your cards for a listing)
+    private async Task SendOfferAsync(long listingId)
+    {
+        if (string.IsNullOrWhiteSpace(offerForm.CardId))
+        {
+            errorMessage = "Type the card you offer.";
+            return;
+        }
+
+        offerForm.OffererId = userId;
+        if (await SendAsync(() => Http.PostAsJsonAsync($"api/listings/{listingId}/offers", offerForm)))
+        {
+            infoMessage = "Offer sent. You can follow it in My trades.";
+            await LoadAllAsync();
+        }
+    }
+    
     // GET that returns a list; shows the error and returns null if it fails
     private async Task<List<TradeListingDto>?> GetListAsync(string url)
     {
