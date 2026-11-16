@@ -36,9 +36,24 @@ public class FormatEntity {
     // required by JPA
   }
 
+  // UC3: a new format made by an admin. game_id is not mapped, the DB default ('pokemon') fills it in.
+  public FormatEntity(String id, int deckSize, int maxCopies, int maxAceSpec, List<String> legalMarks) {
+    this.id = id;
+    this.deckSize = deckSize;
+    this.maxCopies = maxCopies;
+    this.maxAceSpec = maxAceSpec;
+    this.legalMarks = new ArrayList<>(legalMarks);
+  }
+
   public String getId() { return id; }
   public int getDeckSize() { return deckSize; }
   public int getMaxCopies() { return maxCopies; }
   public int getMaxAceSpec() { return maxAceSpec; }
   public List<String> getLegalMarks() { return legalMarks; }
+
+  // UC3 edit: everything except the id can change
+  public void setDeckSize(int deckSize) { this.deckSize = deckSize; }
+  public void setMaxCopies(int maxCopies) { this.maxCopies = maxCopies; }
+  public void setMaxAceSpec(int maxAceSpec) { this.maxAceSpec = maxAceSpec; }
+  public void setLegalMarks(List<String> legalMarks) { this.legalMarks = new ArrayList<>(legalMarks); }
 }

@@ -51,4 +51,78 @@ public class CardController extends CardServiceGrpc.CardServiceImplBase {
                 .withDescription("Format '" + request.getName() + "' not found")
                 .asRuntimeException()));
   }
+
+  // ── R-21 Formats (UC3) ──
+
+  @Override
+  public void listFormats(Empty request, StreamObserver<ListFormatsResponse> responseObserver) {
+    try {
+      responseObserver.onNext(ListFormatsResponse.newBuilder()
+          .addAllFormats(cardDataService.listFormats())
+          .build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(Status.INTERNAL
+          .withDescription("Could not load formats")
+          .withCause(e)
+          .asRuntimeException());
+    }
+  }
+
+  @Override
+  public void createFormat(FormatRequest request, StreamObserver<FormatResponse> responseObserver) {
+    String problem = checkFormat(request);
+    if (problem != null) {
+      responseObserver.onError(Status.INVALID_ARGUMENT.withDescription(problem).asRuntimeException());
+      return;
+    }
+    try {
+      responseObserver.onNext(cardDataService.createFormat(request));
+      responseObserver.onCompleted();
+    } catch (IllegalStateException e) {
+      // UC3 4a: the name is taken
+      responseObserver.onError(Status.ALREADY_EXISTS.withDescription(e.getMessage()).asRuntimeException());
+    } catch (Exception e) {
+      responseObserver.onError(Status.INTERNAL
+          .withDescription("Could not create format")
+          .withCause(e)
+          .asRuntimeException());
+    }
+  }
+
+  @Override
+  public void updateFormat(FormatRequest request, StreamObserver<FormatResponse> responseObserver) {
+    String problem = checkFormat(request);
+    if (problem != null) {
+      responseObserver.onError(Status.INVALID_ARGUMENT.withDescription(problem).asRuntimeException());
+      return;
+    }
+    try {
+      cardDataService.updateFormat(request)
+          .ifPresentOrElse(
+              format -> {
+                responseObserver.onNext(format);
+                responseObserver.onCompleted();
+              },
+              () -> responseObserver.onError(Status.NOT_FOUND
+                  .withDescription("Format '" + request.getId() + "' not found")
+                  .asRuntimeException()));
+    } catch (Exception e) {
+      responseObserver.onError(Status.INTERNAL
+          .withDescription("Could not update format")
+          .withCause(e)
+          .asRuntimeException());
+    }
+  }
+
+  // Basic checks so T3 never stores a broken format; the full rules (UC3 2a, 4b) are in T2.
+  private static String checkFormat(FormatRequest request) {
+    if (request.getId().isBlank()) {
+      return "Format id is required";
+    }
+    if (request.getDeckSize() <= 0 || request.getMaxCopies() <= 0 || request.getMaxAceSpec() < 0) {
+      return "Deck size and max copies must be above 0, max ACE SPEC cannot be negative";
+    }
+    return null;
+  }
 }
