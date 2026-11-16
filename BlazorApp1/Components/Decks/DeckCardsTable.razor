@@ -1,0 +1,83 @@
+@using TCG.Shared.Model
+@using TCG.Shared.Results
+
+@* One row per card of a deck. When a validation result is given, every card named in a
+   violation is marked red with its problems next to it (UC5 4a / UC6 6a), and problems that
+   are about the deck as a whole (deck size, no Basic Pokémon...) are listed above the table.
+   Reusable: the tournament registration page can show the same table when a deck is rejected. *@
+
+@if (Result is not null)
+{
+    @if (Result.IsValid)
+    {
+        <div class="alert alert-success py-2">Valid for the format (@TotalCards cards).</div>
+    }
+    else
+    {
+        <div class="alert alert-danger py-2">
+            Not valid: @Result.Violations.Count problem(s), @TotalCards cards.
+        </div>
+
+        @if (DeckWideViolations.Any())
+        {
+            <ul class="list-group mb-2">
+                @foreach (var v in DeckWideViolations)
+                {
+                    <li class="list-group-item list-group-item-danger py-1">@v.Message</li>
+                }
+            </ul>
+        }
+    }
+}
+
+<table class="table table-sm" style="max-width: 40rem;">
+    <thead>
+        <tr>
+            <th style="width: 5rem;">Qty</th>
+            <th style="width: 10rem;">Card</th>
+            <th>Problems</th>
+            @if (OnRemove.HasDelegate)
+            {
+                <th style="width: 5rem;"></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var card in Cards)
+        {
+            var problems = Result?.Violations.Where(v => v.CardIds.Contains(card.CardId)).ToList() ?? [];
+            <tr class="@(problems.Count > 0 ? "table-danger" : "")">
+                <td>@card.Quantity</td>
+                <td class="font-monospace">@card.CardId</td>
+                <td>
+                    @foreach (var p in problems)
+                    {
+                        <div class="small">@p.Message</div>
+                    }
+                </td>
+                @if (OnRemove.HasDelegate)
+                {
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => OnRemove.InvokeAsync(card)">Remove</button>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public List<DeckEntries> Cards { get; set; } = [];
+
+    // null = not checked yet, so no colours
+    [Parameter] public DeckValidationResult? Result { get; set; }
+
+    // set it to show a Remove button on every row (used while building a deck)
+    [Parameter] public EventCallback<DeckEntries> OnRemove { get; set; }
+
+    private int TotalCards => Cards.Sum(c => c.Quantity);
+
+    // violations that name none of the cards in the table, e.g. wrong deck size
+    private IEnumerable<Violation> DeckWideViolations =>
+        Result?.Violations.Where(v => !v.CardIds.Any(id => Cards.Any(c => c.CardId == id))) ?? [];
+}

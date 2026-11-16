@@ -1,0 +1,319 @@
+@page "/decks"
+@rendermode InteractiveServer
+@using System.Net
+@using System.Text.RegularExpressions
+@using TCG.Shared.Dtos
+@using TCG.Shared.Model
+@using TCG.Shared.Results
+@using BlazorApp1.Components.Decks
+@inject HttpClient Http
+
+<PageTitle>My decks</PageTitle>
+
+<h1>My decks</h1>
+
+@* No login yet: the user id is typed by hand. Replace with the logged-in user after R-56. *@
+<div class="d-flex gap-2 mb-3" style="max-width: 20rem;">
+    <input class="form-control" type="number" min="1" @bind="userId" placeholder="User id" />
+    <button class="btn btn-primary" @onclick="LoadAsync" disabled="@isLoading">Load</button>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+
+@if (decks is not null)
+{
+    @if (decks.Count == 0)
+    {
+        <p>This user has no decks yet. Create one below.</p>
+    }
+    else
+    {
+        <table class="table table-sm" style="max-width: 50rem;">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Format</th>
+                    <th>Cards</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var deck in decks)
+                {
+                    <tr class="@(openDeckId == deck.Id ? "table-active" : "")">
+                        <td>@deck.Name</td>
+                        <td>@deck.FormatId</td>
+                        <td>@deck.Cards.Sum(c => c.Quantity)</td>
+                        <td>@deck.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => ShowDeckAsync(deck)" disabled="@isLoading">
+                                @(openDeckId == deck.Id ? "Check again" : "Show + check")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (openDeck is not null)
+        {
+            <h5>@openDeck.Name</h5>
+            <DeckCardsTable Cards="openDeck.Cards" Result="openDeckResult" />
+        }
+    }
+
+    <hr />
+
+    <h4>Create a deck</h4>
+    <div class="d-flex flex-wrap gap-2 mb-3 align-items-end" style="max-width: 40rem;">
+        <div class="flex-grow-1">
+            <label class="form-label small mb-0">Name</label>
+            <input class="form-control" @bind="newName" placeholder="e.g. Pikachu deck" />
+        </div>
+        <div style="max-width: 10rem;">
+            <label class="form-label small mb-0">Format</label>
+            <input class="form-control" @bind="newFormat" />
+        </div>
+    </div>
+
+    <div class="row" style="max-width: 60rem;">
+        <div class="col-md-6 mb-3">
+            <label class="form-label small mb-0">Paste a list (one card per line, e.g. <code>4 me5-48</code>)</label>
+            <textarea class="form-control font-monospace" rows="6" @bind="pastedList"
+                      placeholder="4 me5-48&#10;1 sv5-153&#10;55 sve-7"></textarea>
+            <button class="btn btn-sm btn-outline-secondary mt-2" @onclick="AddPasted">Add these cards</button>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label small mb-0">Or add one card</label>
+            <div class="d-flex gap-2">
+                <input class="form-control font-monospace" @bind="newCardId" placeholder="Card id, e.g. me5-48" />
+                <input class="form-control" type="number" min="1" style="max-width: 6rem;" @bind="newQuantity" />
+                <button class="btn btn-sm btn-outline-secondary" @onclick="AddOne">Add</button>
+            </div>
+        </div>
+    </div>
+
+    @if (newCards.Count > 0)
+    {
+        <DeckCardsTable Cards="newCards" Result="newDeckResult" OnRemove="RemoveCard" />
+
+        <div class="d-flex gap-2 mb-4">
+            <button class="btn btn-outline-primary" @onclick="CheckNewDeckAsync" disabled="@isLoading">Check deck</button>
+            <button class="btn btn-success" @onclick="SaveAsync" disabled="@isLoading">Save deck</button>
+            <button class="btn btn-link" @onclick="ClearNewDeck">Clear</button>
+        </div>
+    }
+}
+
+@code {
+    private long userId = 2;
+    private List<DeckDto>? decks;
+    private long? openDeckId;
+    private DeckDto? openDeck;
+    private DeckValidationResult? openDeckResult;
+
+    private string newName = "";
+    private string newFormat = "standard";
+    private string pastedList = "";
+    private string newCardId = "";
+    private int newQuantity = 1;
+    private List<DeckEntries> newCards = [];
+    private DeckValidationResult? newDeckResult;
+
+    private bool isLoading;
+    private string? errorMessage;
+
+    // GET api/users/{userId}/decks
+    private async Task LoadAsync()
+    {
+        errorMessage = null;
+        openDeck = null;
+        openDeckId = null;
+        isLoading = true;
+        try
+        {
+            var response = await Http.GetAsync($"api/users/{userId}/decks");
+            if (response.IsSuccessStatusCode)
+            {
+                decks = await response.Content.ReadFromJsonAsync<List<DeckDto>>();
+            }
+            else
+            {
+                decks = null;
+                errorMessage = await ErrorText(response);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // shows the cards of a saved deck and checks them against its format (POST api/decks/validate)
+    private async Task ShowDeckAsync(DeckDto deck)
+    {
+        openDeckId = deck.Id;
+        openDeck = deck;
+        openDeckResult = await ValidateAsync(deck.FormatId, deck.Cards);
+    }
+
+    // ── Building a new deck ──
+
+    // Reads lines like "4 me5-48", "me5-48 4" or "4x me5-48". Lines it cannot read are reported.
+    private void AddPasted()
+    {
+        errorMessage = null;
+        var unreadable = new List<string>();
+
+        foreach (var rawLine in pastedList.Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0)
+                continue;
+
+            var match = Regex.Match(line, @"^(\d+)\s*x?\s+(\S+)$|^(\S+)\s+x?(\d+)$", RegexOptions.IgnoreCase);
+            if (!match.Success)
+            {
+                unreadable.Add(line);
+                continue;
+            }
+
+            var quantity = int.Parse(match.Groups[1].Success ? match.Groups[1].Value : match.Groups[4].Value);
+            var cardId = match.Groups[2].Success ? match.Groups[2].Value : match.Groups[3].Value;
+            AddCard(cardId, quantity);
+        }
+
+        if (unreadable.Count > 0)
+            errorMessage = "Could not read: " + string.Join(", ", unreadable) + ". Use one card per line, e.g. 4 me5-48.";
+        else
+            pastedList = "";
+    }
+
+    private void AddOne()
+    {
+        errorMessage = null;
+        if (string.IsNullOrWhiteSpace(newCardId) || newQuantity < 1)
+        {
+            errorMessage = "Type a card id and a quantity of at least 1.";
+            return;
+        }
+        AddCard(newCardId, newQuantity);
+        newCardId = "";
+        newQuantity = 1;
+    }
+
+    // the same card twice is merged into one line (T2 rejects a card listed twice)
+    private void AddCard(string cardId, int quantity)
+    {
+        cardId = cardId.Trim().ToLowerInvariant();
+        var existing = newCards.FirstOrDefault(c => c.CardId == cardId);
+        if (existing is not null)
+            existing.Quantity += quantity;
+        else
+            newCards.Add(new DeckEntries { CardId = cardId, Quantity = quantity });
+
+        newDeckResult = null;   // the list changed, so the old check no longer applies
+    }
+
+    private void RemoveCard(DeckEntries card)
+    {
+        newCards.Remove(card);
+        newDeckResult = null;
+    }
+
+    private void ClearNewDeck()
+    {
+        newCards = [];
+        newDeckResult = null;
+        newName = "";
+    }
+
+    private async Task CheckNewDeckAsync() =>
+        newDeckResult = await ValidateAsync(newFormat, newCards);
+
+    // POST api/decks, then reload the list. Saving does not need the deck to be valid yet:
+    // the format rules are enforced when the deck is used to register for a tournament (UC5/UC6).
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            errorMessage = "Give the deck a name.";
+            return;
+        }
+
+        isLoading = true;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/decks", new CreateDeckDto
+            {
+                OwnerId = userId,
+                Name = newName.Trim(),
+                FormatId = newFormat.Trim().ToLowerInvariant(),
+                Cards = newCards
+            });
+
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = await ErrorText(response);
+                return;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+        ClearNewDeck();
+        await LoadAsync();
+    }
+
+    // POST api/decks/validate. Returns null (and shows an error) if the check could not run.
+    private async Task<DeckValidationResult?> ValidateAsync(string format, List<DeckEntries> cards)
+    {
+        errorMessage = null;
+        isLoading = true;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/decks/validate",
+                new ValidateDeckRequest { Format = format, Cards = cards });
+
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<DeckValidationResult>();
+
+            errorMessage = await ErrorText(response);
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // HTTP error from T2 -> message for the user
+    private static async Task<string> ErrorText(HttpResponseMessage response) => response.StatusCode switch
+    {
+        HttpStatusCode.NotFound => "Not found: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.BadRequest => "Invalid request: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.ServiceUnavailable => "The data server (T3) is not running.",
+        _ => $"Unexpected server error ({(int)response.StatusCode})."
+    };
+}
