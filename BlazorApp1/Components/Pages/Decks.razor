@@ -84,7 +84,7 @@
         <div class="col-md-6 mb-3">
             <label class="form-label small mb-0">Paste a list (one card per line, e.g. <code>4 me5-48</code>)</label>
             <textarea class="form-control font-monospace" rows="6" @bind="pastedList"
-                      placeholder="4 me5-48&#10;1 sv5-153&#10;55 sve-7"></textarea>
+                      placeholder="@("4 me5-48\n1 sv5-153\n55 sve-7")"></textarea>
             <button class="btn btn-sm btn-outline-secondary mt-2" @onclick="AddPasted">Add these cards</button>
         </div>
         <div class="col-md-6 mb-3">
