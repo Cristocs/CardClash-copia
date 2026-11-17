@@ -28,12 +28,15 @@ internal class Program
         builder.Services.AddGrpcClient<DeckService.DeckServiceClient>(o => o.Address = dataServer);
         builder.Services.AddGrpcClient<TournamentService.TournamentServiceClient>(o => o.Address = dataServer);
         builder.Services.AddGrpcClient<TradeService.TradeServiceClient>(o => o.Address = dataServer);
+        builder.Services.AddGrpcClient<MatchmakingService.MatchmakingServiceClient>(o => o.Address = dataServer);
 
         // our wrappers that map gRPC messages to TCG.Shared types
         builder.Services.AddScoped<CardCatalogGrpcClient>();
         builder.Services.AddScoped<TournamentGrpcClient>();
         builder.Services.AddScoped<TradeGrpcClient>();
         builder.Services.AddScoped<DeckGrpcClient>();
+        builder.Services.AddScoped<UserGrpcClient>();
+        builder.Services.AddScoped<MatchmakingGrpcClient>();
 
         var app = builder.Build();
 

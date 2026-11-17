@@ -95,3 +95,73 @@ Content-Type: application/json
 {
   "userId": 6
 }
+
+### ── R-32 Swiss rounds (run after a fresh db/seed.sql) ──
+
+### 13. Rounds of the finished tournament 2, with every match
+GET http://localhost:5100/api/tournaments/2/rounds
+
+### 14. Standings of tournament 2: ash first (2 wins, 1 draw), serena last and withdrawn
+GET http://localhost:5100/api/tournaments/2/standings
+
+### 15. Error: a normal user can't start a round -> 403
+POST http://localhost:5100/api/tournaments/1/rounds
+Content-Type: application/json
+
+{
+  "userId": 2
+}
+
+### 16. The admin starts round 1 of tournament 1: closes registration, random pairings -> 201
+POST http://localhost:5100/api/tournaments/1/rounds
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### 17. Error: round 2 while round 1 has no results -> 409 with the table numbers
+POST http://localhost:5100/api/tournaments/1/rounds
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### 18. A player enters the result of their match (use a match id from request 16) -> 200
+PUT http://localhost:5100/api/tournaments/1/matches/10/result
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "player1Wins": 2,
+  "player2Wins": 1
+}
+
+### 19. Error: the same result again -> 409
+PUT http://localhost:5100/api/tournaments/1/matches/10/result
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "player1Wins": 2,
+  "player2Wins": 1
+}
+
+### 20. Error: impossible score -> 400
+PUT http://localhost:5100/api/tournaments/1/matches/10/result
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "player1Wins": 2,
+  "player2Wins": 2
+}
+
+### 21. End tournament 1 (UC10): the top of the standings wins -> 200 with FINISHED
+POST http://localhost:5100/api/tournaments/1/finish
+Content-Type: application/json
+
+{
+  "userId": 1
+}
