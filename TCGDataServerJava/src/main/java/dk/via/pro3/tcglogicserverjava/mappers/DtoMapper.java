@@ -123,4 +123,83 @@ public final class DtoMapper {
     }
     return builder.build();
   }
+
+  // password_hash goes to T2 for the login check; T2 never sends it on to T1
+  public static UserResponse toUserResponse(AppUserEntity user) {
+    return UserResponse.newBuilder()
+        .setId(user.getId())
+        .setUsername(user.getUsername())
+        .setEmail(user.getEmail())
+        .setPasswordHash(user.getPasswordHash())
+        .setCreatedAt(user.getCreatedAt().toString())      // ISO-8601 UTC
+        .setRole(user.getRole())
+        .build();
+  }
+
+  // ── Rounds + matches ──
+
+  // one round with all its pairings, ordered by table number
+  public static RoundResponse toRoundResponse(TournamentRoundEntity round, List<TournamentMatchEntity> matches) {
+    return RoundResponse.newBuilder()
+        .setId(round.getId())
+        .setTournamentId(round.getTournamentId())
+        .setRoundNumber(round.getRoundNumber())
+        .setStatus(round.getStatus())
+        .addAllMatches(matches.stream().map(DtoMapper::toMatchResponse).toList())
+        .build();
+  }
+
+  // player2 and winner are optional in the proto: only set when there is one
+  public static MatchResponse toMatchResponse(TournamentMatchEntity match) {
+    MatchResponse.Builder builder = MatchResponse.newBuilder()
+        .setId(match.getId())
+        .setRoundId(match.getRoundId())
+        .setTableNumber(match.getTableNumber())
+        .setPlayer1Id(match.getPlayer1Id())
+        .setPlayer1Wins(match.getPlayer1Wins())
+        .setPlayer2Wins(match.getPlayer2Wins())
+        .setStatus(match.getStatus());
+    if (match.getPlayer2Id() != null) {
+      builder.setPlayer2Id(match.getPlayer2Id());
+    }
+    if (match.getWinnerId() != null) {
+      builder.setWinnerId(match.getWinnerId());
+    }
+    return builder.build();
+  }
+
+  // ── Matchmaking ──
+
+  public static AvailabilityResponse toAvailabilityResponse(AvailabilityEntity slot) {
+    return AvailabilityResponse.newBuilder()
+        .setId(slot.getId())
+        .setUserId(slot.getUserId())
+        .setFormatId(slot.getFormatId())
+        .setStartTime(slot.getStartTime().toString())      // ISO-8601 UTC
+        .setEndTime(slot.getEndTime().toString())
+        .build();
+  }
+
+  // one free slot of another user, with their username so T1 can show who it is
+  public static OpponentMessage toOpponentMessage(AvailabilityEntity slot, String username) {
+    return OpponentMessage.newBuilder()
+        .setUserId(slot.getUserId())
+        .setUsername(username)
+        .setFormatId(slot.getFormatId())
+        .setStartTime(slot.getStartTime().toString())
+        .setEndTime(slot.getEndTime().toString())
+        .build();
+  }
+
+  public static MatchRequestResponse toMatchRequestResponse(MatchRequestEntity request) {
+    return MatchRequestResponse.newBuilder()
+        .setId(request.getId())
+        .setRequesterId(request.getRequesterId())
+        .setOpponentId(request.getOpponentId())
+        .setFormatId(request.getFormatId())
+        .setProposedTime(request.getProposedTime().toString())   // ISO-8601 UTC
+        .setStatus(request.getStatus())
+        .setCreatedAt(request.getCreatedAt().toString())
+        .build();
+  }
 }

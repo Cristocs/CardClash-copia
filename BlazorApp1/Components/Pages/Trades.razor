@@ -3,14 +3,16 @@
 @using System.Net
 @using System.Net.Http.Json
 @using TCG.Shared.Dtos
+@implements IDisposable
 @inject HttpClient Http
+@inject AuthState Auth
 
 <PageTitle>My trades</PageTitle>
 
 <h1>My trades</h1>
 <p class="text-muted">Card for card, no money. After an offer is accepted, meet the other player, swap the cards in person, and both confirm here.</p>
 
-@* No login yet: pick the user by hand. Replace with the logged-in user later. *@
+@* Logged in: you act as yourself. Not logged in: pick the user by hand. *@
 <div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
     <label class="text-nowrap">Acting as user</label>
     <input class="form-control" type="number" min="1" @bind="userId" />
@@ -93,6 +95,26 @@ else
     private string? infoMessage;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    // R-56: logged in = act as that user. Only known after the first render (session storage needs JavaScript).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        Auth.Changed += OnAuthChanged;
+        await Auth.LoadAsync();
+        if (Auth.User is not null && Auth.User.Id != userId)
+        {
+            userId = Auth.User.Id;
+            await LoadAsync();
+            StateHasChanged();
+        }
+    }
+
+    private void OnAuthChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
 
     // GET api/users/{userId}/trades (as offerer or as owner of the listing)
     private async Task LoadAsync()

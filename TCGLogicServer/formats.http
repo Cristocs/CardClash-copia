@@ -1,0 +1,71 @@
+# R-39: formats (UC3). Reading is open to everyone; changing needs an admin (user 1 in db/seed.sql).
+
+### 1. All formats
+GET http://localhost:5100/api/formats
+
+### 2. One format with its rules
+GET http://localhost:5100/api/formats/standard
+
+### 3. The admin creates a format -> 201
+POST http://localhost:5100/api/formats
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "id": "expanded",
+  "deckSize": 60,
+  "maxCopies": 4,
+  "maxAceSpec": 1,
+  "legalMarks": ["F", "G", "H", "I", "J"]
+}
+
+### 4. Error: the name is taken -> 409 (4a)
+POST http://localhost:5100/api/formats
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "id": "expanded",
+  "deckSize": 60,
+  "maxCopies": 4,
+  "maxAceSpec": 1,
+  "legalMarks": ["H"]
+}
+
+### 5. Error: a normal user can't create formats -> 403
+POST http://localhost:5100/api/formats
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "id": "glc",
+  "deckSize": 60,
+  "maxCopies": 1,
+  "maxAceSpec": 0,
+  "legalMarks": ["H", "I", "J"]
+}
+
+### 6. Error: deck size 0 -> 400 (4b)
+POST http://localhost:5100/api/formats
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "id": "broken",
+  "deckSize": 0,
+  "maxCopies": 4,
+  "maxAceSpec": 1,
+  "legalMarks": ["H"]
+}
+
+### 7. The admin changes a format -> 200
+PUT http://localhost:5100/api/formats/expanded
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "deckSize": 60,
+  "maxCopies": 4,
+  "maxAceSpec": 1,
+  "legalMarks": ["G", "H", "I", "J"]
+}

@@ -1,0 +1,42 @@
+@using BlazorApp1.Services
+@implements IDisposable
+@inject AuthState Auth
+@inject NavigationManager Navigation
+
+@* R-56: shown in the top bar of every page. Interactive on its own, because the layout is not. *@
+@if (Auth.User is null)
+{
+    <a href="login">Log in</a>
+    <a href="register" class="ms-3">Register</a>
+}
+else
+{
+    <span>
+        Logged in as <strong>@Auth.User.Username</strong>
+        @if (Auth.IsAdmin)
+        {
+            <span class="badge bg-dark ms-1">admin</span>
+        }
+    </span>
+    <button class="btn btn-link btn-sm" @onclick="LogOutAsync">Log out</button>
+}
+
+@code {
+    protected override void OnInitialized() => Auth.Changed += Redraw;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await Auth.LoadAsync();
+    }
+
+    private async Task LogOutAsync()
+    {
+        await Auth.LogOutAsync();
+        Navigation.NavigateTo("login", forceLoad: true);
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= Redraw;
+}

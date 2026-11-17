@@ -15,6 +15,9 @@
         <PackageReference Include="Google.Protobuf" Version="3.36.2" />
         <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
 
+        <!-- R-34: password hashing, the seed users use the same $2b$ hashes -->
+        <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+
         <Protobuf Include="../Protos/*.proto" ProtoRoot="../Protos" GrpcServices="Client" />
     </ItemGroup>
 

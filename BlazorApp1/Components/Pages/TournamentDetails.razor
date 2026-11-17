@@ -1,0 +1,462 @@
+@page "/tournaments/{Id:long}"
+@rendermode InteractiveServer
+@using System.Net
+@using System.Net.Http.Json
+@using TCG.Shared.Dtos
+@using TCG.Shared.Results
+@using BlazorApp1.Components.Decks
+@implements IDisposable
+@inject HttpClient Http
+@inject AuthState Auth
+
+@* R-52 Swiss rounds + standings, R-54 registration + withdraw.
+   One page per tournament: sign up with a deck (UC5), withdraw (UC7), see the pairings of every round (UC8),
+   enter results (UC9) and the standings. Admins also start rounds and end the tournament (UC10). *@
+
+<PageTitle>@(tournament?.Name ?? "Tournament")</PageTitle>
+
+<p><a href="tournaments">&larr; All tournaments</a></p>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+@if (infoMessage is not null)
+{
+    <div class="alert alert-success">@infoMessage</div>
+}
+
+@if (tournament is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <h1>@tournament.Name</h1>
+    <p class="text-muted">
+        @tournament.FormatId · @tournament.StartTime.ToLocalTime().ToString("dd MMM yyyy HH:mm") ·
+        @ActivePlayers / @tournament.MaxPlayers players ·
+        <span class="badge @StatusBadge(tournament.Status)">@tournament.Status</span>
+        @if (tournament.WinnerId is long winnerId)
+        {
+            <span class="ms-2">Winner: <strong>@PlayerName(winnerId)</strong></span>
+        }
+    </p>
+
+    @if (!Auth.IsLoggedIn)
+    {
+        @* Not logged in: pick the user by hand, like the other pages *@
+        <div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
+            <label class="text-nowrap">Acting as user</label>
+            <input class="form-control" type="number" min="1" @bind="userId" />
+            <button class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@isLoading">Reload</button>
+        </div>
+    }
+
+    @* ── R-54 Registration and withdraw ── *@
+    <h4 class="mt-4">Your registration</h4>
+    @if (myRegistration is null)
+    {
+        @if (tournament.Status != "REGISTRATION")
+        {
+            <p>Registration is closed.</p>
+        }
+        else if (FreeSpots <= 0)
+        {
+            <p>The tournament is full.</p>
+        }
+        else if (myDecks.Count == 0)
+        {
+            <p>You have no @tournament.FormatId decks yet. Make one in <a href="decks">My decks</a>.</p>
+        }
+        else
+        {
+            <div class="d-flex gap-2 align-items-center mb-2" style="max-width: 32rem;">
+                <select class="form-select" @bind="selectedDeckId">
+                    @foreach (var deck in myDecks)
+                    {
+                        <option value="@deck.Id">@deck.Name (@deck.Cards.Sum(c => c.Quantity) cards)</option>
+                    }
+                </select>
+                <button class="btn btn-success text-nowrap" @onclick="RegisterAsync" disabled="@isLoading">Register</button>
+            </div>
+            <p class="small text-muted">@FreeSpots free spot(s). Your deck is checked against the @tournament.FormatId rules.</p>
+
+            @if (rejectedDeck is not null && rejection is not null)
+            {
+                @* UC5 4a: every problem next to the card *@
+                <DeckCardsTable Cards="rejectedDeck.Cards" Result="rejection" />
+            }
+        }
+    }
+    else if (myRegistration.Withdrawn)
+    {
+        <p>You withdrew from this tournament. Your results so far still count.</p>
+    }
+    else
+    {
+        <p>
+            You are registered with <strong>@DeckName(myRegistration.DeckId)</strong>.
+            @if (tournament.Status != "FINISHED" && !confirmWithdraw)
+            {
+                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="() => confirmWithdraw = true">Withdraw</button>
+            }
+        </p>
+        @if (confirmWithdraw)
+        {
+            @* UC7 step 3: ask before leaving *@
+            <div class="alert alert-light border d-flex gap-2 align-items-center" style="max-width: 40rem;">
+                <span>
+                    @(tournament.Status == "RUNNING"
+                        ? "You keep your results so far, but you won't be paired again. Withdraw?"
+                        : "Your spot will be given free. Withdraw?")
+                </span>
+                <button class="btn btn-sm btn-danger" @onclick="WithdrawAsync" disabled="@isLoading">Yes, withdraw</button>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => confirmWithdraw = false">No</button>
+            </div>
+        }
+    }
+
+    @* ── Admin: rounds and ending the tournament ── *@
+    @if (Auth.IsAdmin && tournament.Status != "FINISHED")
+    {
+        <div class="d-flex gap-2 align-items-center my-3">
+            <button class="btn btn-primary" @onclick="StartRoundAsync" disabled="@isLoading">
+                @(rounds.Count == 0 ? "Close registration and start round 1" : $"Start round {rounds.Count + 1}")
+            </button>
+            @if (rounds.Count > 0)
+            {
+                <button class="btn btn-outline-success" @onclick="FinishAsync" disabled="@isLoading">End tournament</button>
+            }
+            <span class="small text-muted">Usually @RecommendedRounds rounds for @ActivePlayers players.</span>
+        </div>
+    }
+
+    @* ── R-52 Standings ── *@
+    <h4 class="mt-4">Standings</h4>
+    @if (standings.Count == 0)
+    {
+        <p>Nobody has registered yet.</p>
+    }
+    else
+    {
+        <table class="table table-sm" style="max-width: 46rem;">
+            <thead>
+                <tr><th>#</th><th>Player</th><th>Points</th><th>W-L-D</th><th title="Tiebreaker: points of everyone they played">Opp. points</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in standings)
+                {
+                    <tr class="@(s.Withdrawn ? "text-muted" : "") @(s.UserId == CurrentUserId ? "table-info" : "")">
+                        <td>@s.Rank</td>
+                        <td>
+                            @PlayerName(s.UserId)
+                            @if (s.Withdrawn)
+                            {
+                                <span class="badge bg-secondary ms-1">withdrawn</span>
+                            }
+                        </td>
+                        <td><strong>@s.Points</strong></td>
+                        <td>@s.Wins-@s.Losses-@s.Draws</td>
+                        <td>@s.OpponentPoints</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @* ── R-52 Swiss rounds, newest first ── *@
+    @foreach (var round in rounds.OrderByDescending(r => r.RoundNumber))
+    {
+        <h4 class="mt-4">
+            Round @round.RoundNumber
+            <span class="badge @StatusBadge(round.Status) fs-6 align-middle">@round.Status</span>
+        </h4>
+        <table class="table table-sm align-middle" style="max-width: 52rem;">
+            <thead>
+                <tr><th style="width: 4rem;">Table</th><th>Player 1</th><th style="width: 16rem;">Result</th><th>Player 2</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var match in round.Matches)
+                {
+                    <tr>
+                        <td>@match.TableNumber</td>
+                        <td class="@(match.WinnerId == match.Player1Id && match.Status == "FINISHED" ? "fw-bold" : "")">
+                            @PlayerName(match.Player1Id)
+                        </td>
+                        <td>
+                            @if (match.Status == "BYE")
+                            {
+                                <span class="text-muted">bye (counts as a win)</span>
+                            }
+                            else if (match.Status == "FINISHED")
+                            {
+                                <span>@match.Player1Wins – @match.Player2Wins</span>
+                                @if (match.WinnerId is null)
+                                {
+                                    <span class="text-muted ms-1">draw</span>
+                                }
+                            }
+                            else if (CanReport(match, round))
+                            {
+                                var input = ResultInput(match.Id);
+                                <div class="d-flex gap-1 align-items-center">
+                                    <input class="form-control form-control-sm" type="number" min="0" max="2" style="width: 4rem;"
+                                           @bind="input.Player1Wins" title="Games won by player 1" />
+                                    <span>–</span>
+                                    <input class="form-control form-control-sm" type="number" min="0" max="2" style="width: 4rem;"
+                                           @bind="input.Player2Wins" title="Games won by player 2" />
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => ReportAsync(match.Id)"
+                                            disabled="@isLoading">Save</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">waiting for the result</span>
+                            }
+                        </td>
+                        <td class="@(match.WinnerId is not null && match.WinnerId == match.Player2Id ? "fw-bold" : "")">
+                            @(match.Player2Id is long player2 ? PlayerName(player2) : "-")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    [Parameter] public long Id { get; set; }
+
+    private TournamentDto? tournament;
+    private List<RegistrationDto> registrations = [];
+    private List<StandingDto> standings = [];
+    private List<RoundDto> rounds = [];
+    private List<DeckDto> myDecks = [];
+    private Dictionary<long, MatchResultDto> resultInputs = new();
+
+    private long userId = 2;
+    private long? selectedDeckId;
+    private bool confirmWithdraw;
+    private DeckDto? rejectedDeck;
+    private DeckValidationResult? rejection;
+
+    private bool isLoading;
+    private string? errorMessage;
+    private string? infoMessage;
+
+    private long CurrentUserId => Auth.User?.Id ?? userId;
+    private RegistrationDto? myRegistration => registrations.FirstOrDefault(r => r.UserId == CurrentUserId);
+    private int ActivePlayers => registrations.Count(r => !r.Withdrawn);
+    private int FreeSpots => (tournament?.MaxPlayers ?? 0) - ActivePlayers;
+    private int RecommendedRounds => ActivePlayers < 2 ? 0 : (int)Math.Ceiling(Math.Log2(ActivePlayers));
+
+    protected override async Task OnInitializedAsync()
+    {
+        Auth.Changed += OnAuthChanged;
+        await LoadAsync();
+    }
+
+    // the logged-in user is only known after the first render (session storage needs JavaScript)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        await Auth.LoadAsync();
+        if (Auth.User is not null)
+        {
+            await LoadAsync();
+            StateHasChanged();
+        }
+    }
+
+    private void OnAuthChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
+
+    // GET the tournament, its registrations, standings and rounds, and the user's decks for its format
+    private async Task LoadAsync()
+    {
+        errorMessage = null;
+        isLoading = true;
+        try
+        {
+            var response = await Http.GetAsync($"api/tournaments/{Id}");
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = await ErrorText(response);
+                return;
+            }
+            tournament = await response.Content.ReadFromJsonAsync<TournamentDto>();
+
+            registrations = await Http.GetFromJsonAsync<List<RegistrationDto>>($"api/tournaments/{Id}/registrations") ?? [];
+            standings = await Http.GetFromJsonAsync<List<StandingDto>>($"api/tournaments/{Id}/standings") ?? [];
+            rounds = await Http.GetFromJsonAsync<List<RoundDto>>($"api/tournaments/{Id}/rounds") ?? [];
+
+            var decks = await Http.GetFromJsonAsync<List<DeckDto>>($"api/users/{CurrentUserId}/decks") ?? [];
+            myDecks = decks
+                .Where(d => string.Equals(d.FormatId, tournament!.FormatId, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            selectedDeckId ??= myDecks.FirstOrDefault()?.Id;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // POST api/tournaments/{id}/registrations (UC5). A deck that breaks the rules comes back with every problem.
+    private async Task RegisterAsync()
+    {
+        if (selectedDeckId is not long deckId)
+        {
+            errorMessage = "Pick one of your decks first.";
+            return;
+        }
+
+        rejectedDeck = null;
+        rejection = null;
+        await SendAsync(
+            () => Http.PostAsJsonAsync($"api/tournaments/{Id}/registrations",
+                new RegisterPlayerDto { UserId = CurrentUserId, DeckId = deckId }),
+            "You are registered.",
+            async response =>
+            {
+                // 400 with a validation result = the deck is not legal for this format (UC5 4a)
+                var result = await TryReadValidation(response);
+                if (result is null)
+                    return false;
+
+                rejection = result;
+                rejectedDeck = myDecks.FirstOrDefault(d => d.Id == deckId);
+                errorMessage = "Your deck breaks the format rules. Fix it in My decks and try again.";
+                return true;
+            });
+    }
+
+    // POST api/tournaments/{id}/withdraw (UC7)
+    private async Task WithdrawAsync()
+    {
+        confirmWithdraw = false;
+        await SendAsync(
+            () => Http.PostAsJsonAsync($"api/tournaments/{Id}/withdraw", new WithdrawPlayerDto { UserId = CurrentUserId }),
+            "You withdrew from the tournament.");
+    }
+
+    // POST api/tournaments/{id}/rounds (UC8, admins)
+    private async Task StartRoundAsync() =>
+        await SendAsync(
+            () => Http.PostAsJsonAsync($"api/tournaments/{Id}/rounds", new TournamentActionDto { UserId = CurrentUserId }),
+            "The pairings are out.");
+
+    // POST api/tournaments/{id}/finish (UC10, admins)
+    private async Task FinishAsync() =>
+        await SendAsync(
+            () => Http.PostAsJsonAsync($"api/tournaments/{Id}/finish", new TournamentActionDto { UserId = CurrentUserId }),
+            "The tournament has ended. These are the final standings.");
+
+    // PUT api/tournaments/{id}/matches/{matchId}/result (UC9)
+    private async Task ReportAsync(long matchId)
+    {
+        var input = ResultInput(matchId);
+        input.UserId = CurrentUserId;
+        await SendAsync(
+            () => Http.PutAsJsonAsync($"api/tournaments/{Id}/matches/{matchId}/result", input),
+            "Result saved. The standings are updated.");
+        resultInputs.Remove(matchId);
+    }
+
+    // Sends a request; on success shows the message and reloads, otherwise shows the error.
+    // handleError can take care of a special error itself and return true.
+    private async Task SendAsync(Func<Task<HttpResponseMessage>> send, string successMessage,
+        Func<HttpResponseMessage, Task<bool>>? handleError = null)
+    {
+        errorMessage = null;
+        infoMessage = null;
+        isLoading = true;
+        try
+        {
+            var response = await send();
+            if (!response.IsSuccessStatusCode)
+            {
+                if (handleError is null || !await handleError(response))
+                    errorMessage = await ErrorText(response);
+                return;
+            }
+            infoMessage = successMessage;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Could not reach the server (T2) at {Http.BaseAddress}. Is it running?";
+            return;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+        await LoadAsync();
+    }
+
+    // a player in the match or an admin can enter the result of a match in the current round
+    private bool CanReport(MatchDto match, RoundDto round) =>
+        round.Status == "RUNNING"
+        && (Auth.IsAdmin || match.Player1Id == CurrentUserId || match.Player2Id == CurrentUserId);
+
+    private MatchResultDto ResultInput(long matchId)
+    {
+        if (!resultInputs.TryGetValue(matchId, out var input))
+            resultInputs[matchId] = input = new MatchResultDto();
+        return input;
+    }
+
+    private string PlayerName(long userId)
+    {
+        var name = standings.FirstOrDefault(s => s.UserId == userId)?.Username;
+        return string.IsNullOrEmpty(name) ? $"User {userId}" : name;
+    }
+
+    private string DeckName(long deckId) =>
+        myDecks.FirstOrDefault(d => d.Id == deckId)?.Name ?? $"deck {deckId}";
+
+    private static async Task<DeckValidationResult?> TryReadValidation(HttpResponseMessage response)
+    {
+        if (response.StatusCode != HttpStatusCode.BadRequest
+            || response.Content.Headers.ContentType?.MediaType != "application/json")
+            return null;
+
+        try
+        {
+            var result = await response.Content.ReadFromJsonAsync<DeckValidationResult>();
+            return result is { Violations.Count: > 0 } ? result : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "REGISTRATION" => "bg-primary",
+        "RUNNING" => "bg-warning text-dark",
+        "FINISHED" => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+
+    // HTTP error from T2 -> message for the user
+    private static async Task<string> ErrorText(HttpResponseMessage response) => response.StatusCode switch
+    {
+        HttpStatusCode.NotFound => "Not found: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.BadRequest => "Invalid request: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.Forbidden => "Not allowed: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.Conflict => "Not possible: " + await response.Content.ReadAsStringAsync(),
+        HttpStatusCode.ServiceUnavailable => "The data server (T3) is not running.",
+        _ => $"Unexpected server error ({(int)response.StatusCode})."
+    };
+}
