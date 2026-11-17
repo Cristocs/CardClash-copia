@@ -1,4 +1,5 @@
 using BlazorApp1.Components;
+using BlazorApp1.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,9 @@ builder.Services.AddScoped(sp => new HttpClient
 {
     BaseAddress = new Uri(builder.Configuration["T2BaseUrl"]!)
 });
+
+// R-56: the logged-in user of each browser tab
+builder.Services.AddScoped<AuthState>();
 
 var app = builder.Build();
 

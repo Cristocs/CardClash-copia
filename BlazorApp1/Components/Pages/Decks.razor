@@ -6,13 +6,15 @@
 @using TCG.Shared.Model
 @using TCG.Shared.Results
 @using BlazorApp1.Components.Decks
+@implements IDisposable
 @inject HttpClient Http
+@inject AuthState Auth
 
 <PageTitle>My decks</PageTitle>
 
 <h1>My decks</h1>
 
-@* No login yet: the user id is typed by hand. Replace with the logged-in user after R-56. *@
+@* Logged in: your own decks. Not logged in: type the user id by hand. *@
 <div class="d-flex gap-2 mb-3" style="max-width: 20rem;">
     <input class="form-control" type="number" min="1" @bind="userId" placeholder="User id" />
     <button class="btn btn-primary" @onclick="LoadAsync" disabled="@isLoading">Load</button>
@@ -126,6 +128,26 @@
 
     private bool isLoading;
     private string? errorMessage;
+
+    // R-56: logged in = act as that user. Only known after the first render (session storage needs JavaScript).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        Auth.Changed += OnAuthChanged;
+        await Auth.LoadAsync();
+        if (Auth.User is not null)
+        {
+            userId = Auth.User.Id;
+            await LoadAsync();
+            StateHasChanged();
+        }
+    }
+
+    private void OnAuthChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
 
     // GET api/users/{userId}/decks
     private async Task LoadAsync()

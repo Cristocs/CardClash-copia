@@ -25,6 +25,17 @@ Other folders:
 - JDK 25
 - The Supabase database password (ask the group)
 
+## Database (only once)
+
+In the Supabase SQL Editor, run these files from `TCGDataServerJava/db` in this order:
+
+1. `schema.sql` – all the tables
+2. `formats.sql` – the Standard format
+3. `cards.sql` – the card catalogue
+4. `seed.sql` – test data: users, decks, two tournaments, matchmaking and trades
+
+Every test user has the password `password123`. `organizer` is the admin; `ash`, `misty`, `brock`, `dawn`, `gary` and `serena` are normal users.
+
 ## Setup (only once)
 
 Create the file `TCGDataServerJava/src/main/resources/secrets.properties` with:
@@ -42,7 +53,7 @@ Start the tiers in this order, each one in its own terminal, and wait until each
 1. **T3 – Java data server**
    ```
    cd TCGDataServerJava
-   mvnw.cmd spring-boot:run
+   .\mvnw.cmd spring-boot:run
    ```
    (on Mac/Linux: `./mvnw spring-boot:run`)
 
@@ -56,6 +67,10 @@ Start the tiers in this order, each one in its own terminal, and wait until each
    dotnet run --project BlazorApp1
    ```
    Open http://localhost:5114 in the browser.
+
+## Trying the API without the client
+
+The `.http` files in `TCGLogicServer` (`users`, `decks`, `tournament`, `listings`, `trades`, `matchmaking`, `formats`) can be run from Rider with T3 and T2 running. They use the ids from a fresh `seed.sql`.
 
 ## Tests
 
