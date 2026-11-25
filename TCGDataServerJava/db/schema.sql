@@ -1,6 +1,6 @@
 -- =====================================================================
 -- TCG Tournament System: database schema (Supabase / PostgreSQL)
--- Pokémon only · Swiss tournaments · casual matchmaking · card-for-card trading
+-- Pokémon only · Swiss tournaments · card-for-card trading
 --
 -- Builds the whole database on an empty Supabase project. Safe to run again:
 -- existing tables are kept. To change an existing database, write a migration;
@@ -31,7 +31,6 @@ create table if not exists format (
   deck_size    int    not null default 60,
   max_copies   int    not null default 4,
   max_ace_spec int    not null default 1,
-  legal_marks  text[] not null default '{}',  -- e.g. {H,I,J}
   game_id      text   not null default 'pokemon' references game (id)
 );
 
@@ -39,7 +38,6 @@ create table if not exists card (
   id              text primary key,       -- 'me5-48'
   name            text   not null,
   supertype       text   not null check (supertype in ('Pokémon', 'Trainer', 'Energy')),
-  subtypes        text[] not null default '{}',
   regulation_mark char(1),                -- null for Basic Energy
   set_code        text   not null,
   number          text   not null,
@@ -47,6 +45,21 @@ create table if not exists card (
 );
 
 create index if not exists card_name_idx on card (name);  -- copy limit groups by name
+
+-- One row per regulation mark that is legal in a format, e.g. (standard, H).
+-- A list in one cell would break 1NF, so each value is its own row.
+create table if not exists format_legal_mark (
+  format_id text not null references format (id) on delete cascade,
+  mark      text not null check (char_length(mark) = 1),
+  primary key (format_id, mark)
+);
+
+-- One row per subtype of a card, e.g. (me5-48, Basic), (me5-48, ex).
+create table if not exists card_subtype (
+  card_id text not null references card (id) on delete cascade,
+  subtype text not null,
+  primary key (card_id, subtype)
+);
 
 -- ---------------------------------------------------------------------
 -- Users (UC1, UC2)
@@ -152,39 +165,6 @@ create table if not exists tournament_match (
   constraint tournament_match_check1 check (winner_id is null or winner_id = player1_id or winner_id = player2_id),
   constraint tournament_match_bye_check check ((status = 'BYE') = (player2_id is null))
 );
-
--- ---------------------------------------------------------------------
--- Casual matchmaking (UC11, UC12)
--- ---------------------------------------------------------------------
-
--- When a user is free to play, and in which format.
-create table if not exists availability (
-  id         bigint generated always as identity primary key,
-  user_id    bigint not null references app_user (id) on delete cascade,
-  format_id  text   not null references format (id),
-  start_time timestamptz not null,
-  end_time   timestamptz not null,
-  check (end_time > start_time)
-);
-
-create index if not exists availability_user_idx   on availability (user_id);
-create index if not exists availability_format_idx on availability (format_id, start_time);
-
--- A request to play a casual game. When and where to meet is up to the players.
-create table if not exists match_request (
-  id            bigint generated always as identity primary key,
-  requester_id  bigint not null references app_user (id) on delete cascade,
-  opponent_id   bigint not null references app_user (id) on delete cascade,
-  format_id     text   not null references format (id),
-  proposed_time timestamptz not null,
-  status        text   not null default 'PENDING'
-                check (status in ('PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED')),
-  created_at    timestamptz not null default now(),
-  check (requester_id <> opponent_id)
-);
-
-create index if not exists match_request_requester_idx on match_request (requester_id);
-create index if not exists match_request_opponent_idx  on match_request (opponent_id);
 
 -- ---------------------------------------------------------------------
 -- Trading: card for card, no money. Both users confirm after swapping.

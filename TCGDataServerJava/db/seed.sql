@@ -1,7 +1,7 @@
 -- TCG Tournament System: test data (Supabase / PostgreSQL)
 --
 -- Run AFTER schema.sql. Safe to run more than once: rows that already exist are skipped.
--- Pokémon only · Swiss tournaments · casual matchmaking · card-for-card trading.
+-- Pokémon only · Swiss tournaments · card-for-card trading.
 -- Uses only cards that already exist in the card table (the ones in Demo-Decks):
 --   me5-48, me5-101 (Pikachu), sv5-153, sv8pt5-116 (ACE SPEC), sve-7 (Basic Energy)
 --
@@ -110,26 +110,6 @@ overriding system value values
 on conflict do nothing;
 
 -- ---------------------------------------------------------------------
--- Casual matchmaking (UC11, UC12)
--- ---------------------------------------------------------------------
-
--- Ash, misty and brock overlap on Friday 20 Nov evening; dawn only on Saturday.
-insert into availability (id, user_id, format_id, start_time, end_time) overriding system value values
-  (1, 2, 'standard', '2026-11-20 17:00:00+00', '2026-11-20 21:00:00+00'),
-  (2, 3, 'standard', '2026-11-20 18:00:00+00', '2026-11-20 22:00:00+00'),
-  (3, 4, 'standard', '2026-11-20 19:00:00+00', '2026-11-20 20:30:00+00'),
-  (4, 5, 'standard', '2026-11-21 10:00:00+00', '2026-11-21 13:00:00+00'),
-  (5, 2, 'standard', '2026-11-21 11:00:00+00', '2026-11-21 14:00:00+00')
-on conflict do nothing;
-
-insert into match_request (id, requester_id, opponent_id, format_id, proposed_time, status) overriding system value values
-  (1, 2, 3, 'standard', '2026-11-20 18:30:00+00', 'ACCEPTED'),   -- ash and misty are matched
-  (2, 4, 2, 'standard', '2026-11-20 19:30:00+00', 'PENDING'),    -- waiting for ash to answer
-  (3, 5, 2, 'standard', '2026-11-21 11:30:00+00', 'DECLINED'),   -- ash said no
-  (4, 3, 4, 'standard', '2026-11-20 19:00:00+00', 'CANCELLED')   -- misty withdrew her request
-on conflict do nothing;
-
--- ---------------------------------------------------------------------
 -- Trading: card for card, no money (UC13-UC15)
 -- ---------------------------------------------------------------------
 
@@ -171,8 +151,6 @@ select setval(pg_get_serial_sequence('deck', 'id'),             (select max(id) 
 select setval(pg_get_serial_sequence('tournament', 'id'),       (select max(id) from tournament));
 select setval(pg_get_serial_sequence('tournament_round', 'id'), (select max(id) from tournament_round));
 select setval(pg_get_serial_sequence('tournament_match', 'id'), (select max(id) from tournament_match));
-select setval(pg_get_serial_sequence('availability', 'id'),     (select max(id) from availability));
-select setval(pg_get_serial_sequence('match_request', 'id'),    (select max(id) from match_request));
 select setval(pg_get_serial_sequence('trade_listing', 'id'),    (select max(id) from trade_listing));
 select setval(pg_get_serial_sequence('trade', 'id'),            (select max(id) from trade));
 select setval(pg_get_serial_sequence('trade_item', 'id'),       (select max(id) from trade_item));
