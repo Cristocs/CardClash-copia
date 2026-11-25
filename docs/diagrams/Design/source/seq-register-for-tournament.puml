@@ -1,0 +1,56 @@
+@startuml
+!include skin.iuml
+title Sequence Diagram – Register for Tournament
+hide footbox
+autonumber
+actor Player
+box "Tier 1 – Client" #FFFDE7
+  participant "details : TournamentDetails" as Page
+end box
+box "Tier 2 – Logic Server" #FFF8E1
+  participant "controller : TournamentsController" as Ctrl
+  participant "validator : DeckValidator" as V
+  participant "client : TournamentGrpcClient" as Client
+end box
+box "Tier 3 – Data Server" #FFFDE7
+  participant "service : TournamentController" as T3
+  participant "registrationService : RegistrationDataService" as DS
+end box
+database "Database" as DB
+
+Player -> Page : choose a deck, click "Register"
+activate Page
+Page -> Ctrl : POST api/tournaments/{id}/registrations
+activate Ctrl
+Ctrl -> Ctrl : check that the tournament is open\nand that the deck is the player's
+note right of Ctrl : reads the tournament, its registrations,\nthe deck, its cards and the format through gRPC
+Ctrl -> V : Validate(deck.Cards, cards, format)
+activate V
+V --> Ctrl : DeckValidationResult
+deactivate V
+alt the tournament is closed, or the deck is not the player's or not legal
+  Ctrl --> Page : 409 Conflict / 400 Bad Request (reason or violations)
+  Page --> Player : show the reason, or each problem next to its card
+else the deck is legal
+  Ctrl -> Client : RegisterPlayerAsync(tournamentId, request)
+  activate Client
+  Client -> T3 : registerPlayer(request)
+  activate T3
+  T3 -> DS : registerPlayer(tournamentId, userId, deckId)
+  activate DS
+  DS -> DB : INSERT tournament_registration
+  activate DB
+  DB --> DS : saved
+  deactivate DB
+  DS --> T3 : RegistrationResponse
+  deactivate DS
+  T3 --> Client : RegistrationResponse
+  deactivate T3
+  Client --> Ctrl : RegistrationDto
+  deactivate Client
+  Ctrl --> Page : 201 Created (RegistrationDto)
+  Page --> Player : show the player in the list
+end
+deactivate Ctrl
+deactivate Page
+@enduml

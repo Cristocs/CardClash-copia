@@ -1,0 +1,30 @@
+@startuml
+!include skin.iuml
+title Deployment Diagram
+left to right direction
+node "<<device>>\nPC" as pc {
+  node "<<browser>>\nWeb browser" as browser
+}
+node "<<device>>\nClient Server" as clientsrv {
+  node "<<executionEnvironment>>\n.NET 10 – Blazor Server" as blazor {
+    artifact "BlazorApp1" as a1
+  }
+}
+node "<<device>>\nApp Server" as appsrv {
+  node "<<executionEnvironment>>\n.NET 10 – ASP.NET Core" as aspnet {
+    artifact "TCGLogicServer" as a2
+  }
+}
+node "<<device>>\nData Server" as datasrv {
+  node "<<executionEnvironment>>\nJava 25 – Spring Boot" as spring {
+    artifact "TCGDataServerJava" as a3
+  }
+}
+node "<<device>>\nSupabase cloud" as supa {
+  database "<<database>>\nPostgreSQL" as db
+}
+browser -- blazor : <<protocol>>\nHTTP + SignalR (port 5114)
+blazor -- aspnet : <<protocol>>\nHTTP / REST, JSON (port 5100)
+aspnet -- spring : <<protocol>>\ngRPC, HTTP/2 (port 5203)
+spring -- db : <<protocol>>\nJDBC over TLS (port 5432)
+@enduml

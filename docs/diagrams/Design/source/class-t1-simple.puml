@@ -1,0 +1,33 @@
+@startuml
+!include skin.iuml
+skinparam nodesep 40
+skinparam ranksep 50
+title Simplified Class Diagram – Client (Tier 1), tournament part
+
+class TournamentDetails <<page>> {
+  - tournament : TournamentDto?
+  - rounds : List<RoundDto>
+  - standings : List<StandingDto>
+  - LoadAsync() : Task
+  - RegisterAsync() : Task
+  - StartRoundAsync() : Task
+  - ReportAsync(matchId : long) : Task
+  - OnAuthChanged() : void
+}
+class DeckCardsTable <<component>>
+class AuthState {
+  + User : UserDto?
+  + IsAdmin : bool
+  + Changed : event Action?
+  + LogInAsync(user : UserDto) : Task
+  + LogOutAsync() : Task
+}
+class LoginStatus <<component>>
+class HttpClient <<.NET>>
+
+TournamentDetails *-- DeckCardsTable
+TournamentDetails --> AuthState
+LoginStatus --> AuthState
+TournamentDetails --> HttpClient
+note right of AuthState : Observer: TournamentDetails and LoginStatus\nsubscribe to Changed and redraw\nwhen the user logs in or out
+@enduml

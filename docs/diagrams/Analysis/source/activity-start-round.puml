@@ -1,0 +1,42 @@
+@startuml
+!include skin.iuml
+skinparam activityBackgroundColor #FFFFCC
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFCC
+skinparam activityDiamondBorderColor black
+skinparam swimlaneBorderColor black
+title Activity Diagram – Start Round
+|Admin|
+start
+:Opens the tournament and
+clicks "Start round";
+|System|
+if (Every match of the last round has a result
+and at least 2 players are still in?) then (no)
+  :Shows what is missing;
+  stop
+else (yes)
+endif
+if (First round?) then (yes)
+  :Closes registration and
+  sets the tournament to RUNNING;
+  :Shuffles the players;
+else (no)
+  :Closes the previous round;
+  :Orders the players by points,
+  then opponents' points, then wins;
+endif
+if (Odd number of players?) then (yes)
+  :Gives a bye to the lowest-ranked
+  player who has not had one;
+  note right : a bye counts as a win
+else (no)
+endif
+:Pairs the highest player with the next one
+they have not played, until everyone has a table;
+note right : if no pairing without a rematch exists,\nplayers are paired in order
+:Saves the round with its tables;
+|Admin|
+:Sees the new round and its tables;
+stop
+@enduml

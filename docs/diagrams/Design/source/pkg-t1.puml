@@ -1,0 +1,28 @@
+@startuml
+!include skin.iuml
+title Package Diagram – Tier 1 (Client)
+package "BlazorApp1" as t1 {
+  package "Components.Pages" as pages {
+  }
+  package "Components.Layout" as layout {
+  }
+  package "Components.Decks" as decks {
+  }
+  package "Services" as svc {
+  }
+}
+package "TCG.Shared" as shared {
+  package Dtos {
+  }
+  package Model {
+  }
+  package Results {
+  }
+}
+pages ..> decks
+pages ..> svc
+layout ..> svc
+pages ..> shared
+decks ..> shared
+svc ..> shared
+@enduml

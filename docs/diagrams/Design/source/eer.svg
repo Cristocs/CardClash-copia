@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1170" viewBox="0 0 1840 1170" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1840" height="1170" fill="#fff"/>
+<rect x="8" y="8" width="1824" height="1154" fill="none" stroke="#000" stroke-width="1.4"/>
+<path d="M8 8 H58 V22 L48 32 H8 Z" fill="#fff" stroke="#000" stroke-width="1.4"/><text x="16" y="25" font-size="14" font-weight="bold">pkg</text>
+<line x1="1027.5" y1="130.0" x2="1202.5" y2="130.0" stroke="#000" stroke-width="1.5"/>
+<line x1="1592.5" y1="130.0" x2="1417.5" y2="130.0" stroke="#000" stroke-width="1.5"/>
+<line x1="920.0" y1="431.0" x2="920.0" y2="215.0" stroke="#000" stroke-width="1.5"/>
+<line x1="637.5" y1="130.0" x2="812.5" y2="130.0" stroke="#000" stroke-width="1.5"/>
+<line x1="920.0" y1="715.0" x2="920.0" y2="529.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(920.0,715.0) rotate(-90.0)"/>
+<line x1="1027.5" y1="480.0" x2="1202.5" y2="480.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(1027.5,480.0) rotate(0.0)"/>
+<line x1="1351.2" y1="443.0" x2="1592.5" y2="226.5" stroke="#000" stroke-width="1.5"/>
+<line x1="812.5" y1="736.5" x2="586.8" y2="215.0" stroke="#000" stroke-width="1.5"/>
+<line x1="854.5" y1="715.0" x2="637.5" y2="195.8" stroke="#000" stroke-width="1.5"/>
+<line x1="530.0" y1="215.0" x2="530.0" y2="395.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(530.0,215.0) rotate(90.0)"/>
+<line x1="812.5" y1="480.0" x2="647.5" y2="480.0" stroke="#000" stroke-width="1.5"/>
+<line x1="816.4" y1="715.0" x2="633.6" y2="565.0" stroke="#000" stroke-width="1.5"/>
+<line x1="422.5" y1="130.0" x2="247.5" y2="130.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(422.5,130.0) rotate(180.0)"/>
+<line x1="140.0" y1="179.0" x2="140.0" y2="407.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(140.0,179.0) rotate(90.0)"/>
+<line x1="812.5" y1="728.7" x2="247.5" y2="511.3" stroke="#000" stroke-width="1.5"/>
+<line x1="812.5" y1="787.3" x2="223.0" y2="553.0" stroke="#000" stroke-width="1.5"/>
+<line x1="1027.5" y1="755.9" x2="1592.5" y2="524.1" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(1027.5,755.9) rotate(-22.3)"/>
+<line x1="1700.0" y1="419.0" x2="1700.0" y2="239.0" stroke="#000" stroke-width="1.5"/>
+<line x1="1027.5" y1="870.6" x2="1202.5" y2="1011.7" stroke="#000" stroke-width="1.5"/>
+<line x1="1027.5" y1="837.1" x2="1202.5" y2="973.8" stroke="#000" stroke-width="1.5"/>
+<line x1="1310.0" y1="965.0" x2="1310.0" y2="837.0" stroke="#000" stroke-width="1.5"/>
+<polygon points="0,0 13,-7 26,0 13,7" fill="#000" transform="translate(1310.0,965.0) rotate(-90.0)"/>
+<line x1="1331.5" y1="763.0" x2="1636.6" y2="239.0" stroke="#000" stroke-width="1.5"/>
+<line x1="1027.5" y1="800.0" x2="1202.5" y2="800.0" stroke="#000" stroke-width="1.5"/>
+<line x1="1671.8" y1="541.0" x2="1387.4" y2="763.0" stroke="#000" stroke-width="1.5"/>
+<rect x="32.5" y="81.0" width="215" height="98" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="140.0" y="106.0" font-size="16" font-weight="bold" text-anchor="middle">TournamentRound</text>
+<line x1="32.5" y1="119.0" x2="247.5" y2="119.0" stroke="#000" stroke-width="1.3"/>
+<text x="42.5" y="138.0" font-size="15">roundNumber</text>
+<text x="42.5" y="162.0" font-size="15">status</text>
+<rect x="422.5" y="45.0" width="215" height="170" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="530.0" y="70.0" font-size="16" font-weight="bold" text-anchor="middle">Tournament</text>
+<line x1="422.5" y1="83.0" x2="637.5" y2="83.0" stroke="#000" stroke-width="1.3"/>
+<text x="432.5" y="102.0" font-size="15">name</text>
+<text x="432.5" y="126.0" font-size="15">startTime</text>
+<text x="432.5" y="150.0" font-size="15">maxPlayers</text>
+<text x="432.5" y="174.0" font-size="15">status</text>
+<text x="432.5" y="198.0" font-size="15">createdAt</text>
+<rect x="812.5" y="45.0" width="215" height="170" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="920.0" y="70.0" font-size="16" font-weight="bold" text-anchor="middle">Format</text>
+<line x1="812.5" y1="83.0" x2="1027.5" y2="83.0" stroke="#000" stroke-width="1.3"/>
+<text x="822.5" y="102.0" font-size="15">name {PK}</text>
+<text x="822.5" y="126.0" font-size="15">deckSize</text>
+<text x="822.5" y="150.0" font-size="15">maxCopies</text>
+<text x="822.5" y="174.0" font-size="15">maxAceSpec</text>
+<text x="822.5" y="198.0" font-size="15">legalMarks [1..*]</text>
+<rect x="1202.5" y="93.0" width="215" height="74" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1310.0" y="118.0" font-size="16" font-weight="bold" text-anchor="middle">Game</text>
+<line x1="1202.5" y1="131.0" x2="1417.5" y2="131.0" stroke="#000" stroke-width="1.3"/>
+<text x="1212.5" y="150.0" font-size="15">name {PK}</text>
+<rect x="1592.5" y="21.0" width="215" height="218" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1700.0" y="46.0" font-size="16" font-weight="bold" text-anchor="middle">Card</text>
+<line x1="1592.5" y1="59.0" x2="1807.5" y2="59.0" stroke="#000" stroke-width="1.3"/>
+<text x="1602.5" y="78.0" font-size="15">code {PK}</text>
+<text x="1602.5" y="102.0" font-size="15">name</text>
+<text x="1602.5" y="126.0" font-size="15">supertype</text>
+<text x="1602.5" y="150.0" font-size="15">subtypes [1..*]</text>
+<text x="1602.5" y="174.0" font-size="15">regulationMark</text>
+<text x="1602.5" y="198.0" font-size="15">setCode</text>
+<text x="1602.5" y="222.0" font-size="15">number</text>
+<rect x="32.5" y="407.0" width="215" height="146" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="140.0" y="432.0" font-size="16" font-weight="bold" text-anchor="middle">TournamentMatch</text>
+<line x1="32.5" y1="445.0" x2="247.5" y2="445.0" stroke="#000" stroke-width="1.3"/>
+<text x="42.5" y="464.0" font-size="15">tableNumber</text>
+<text x="42.5" y="488.0" font-size="15">player1Wins</text>
+<text x="42.5" y="512.0" font-size="15">player2Wins</text>
+<text x="42.5" y="536.0" font-size="15">status</text>
+<rect x="412.5" y="395.0" width="235" height="170" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="530.0" y="420.0" font-size="16" font-weight="bold" text-anchor="middle">TournamentRegistration</text>
+<line x1="412.5" y1="433.0" x2="647.5" y2="433.0" stroke="#000" stroke-width="1.3"/>
+<text x="422.5" y="452.0" font-size="15">registeredAt</text>
+<text x="422.5" y="476.0" font-size="15">wins</text>
+<text x="422.5" y="500.0" font-size="15">losses</text>
+<text x="422.5" y="524.0" font-size="15">draws</text>
+<text x="422.5" y="548.0" font-size="15">withdrawn</text>
+<rect x="812.5" y="431.0" width="215" height="98" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="920.0" y="456.0" font-size="16" font-weight="bold" text-anchor="middle">Deck</text>
+<line x1="812.5" y1="469.0" x2="1027.5" y2="469.0" stroke="#000" stroke-width="1.3"/>
+<text x="822.5" y="488.0" font-size="15">name</text>
+<text x="822.5" y="512.0" font-size="15">createdAt</text>
+<rect x="1202.5" y="443.0" width="215" height="74" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1310.0" y="468.0" font-size="16" font-weight="bold" text-anchor="middle">DeckEntry</text>
+<line x1="1202.5" y1="481.0" x2="1417.5" y2="481.0" stroke="#000" stroke-width="1.3"/>
+<text x="1212.5" y="500.0" font-size="15">quantity</text>
+<rect x="1592.5" y="419.0" width="215" height="122" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1700.0" y="444.0" font-size="16" font-weight="bold" text-anchor="middle">TradeListing</text>
+<line x1="1592.5" y1="457.0" x2="1807.5" y2="457.0" stroke="#000" stroke-width="1.3"/>
+<text x="1602.5" y="476.0" font-size="15">quantity</text>
+<text x="1602.5" y="500.0" font-size="15">status</text>
+<text x="1602.5" y="524.0" font-size="15">createdAt</text>
+<rect x="812.5" y="715.0" width="215" height="170" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="920.0" y="740.0" font-size="16" font-weight="bold" text-anchor="middle">User</text>
+<line x1="812.5" y1="753.0" x2="1027.5" y2="753.0" stroke="#000" stroke-width="1.3"/>
+<text x="822.5" y="772.0" font-size="15">username {UNIQUE}</text>
+<text x="822.5" y="796.0" font-size="15">email {UNIQUE}</text>
+<text x="822.5" y="820.0" font-size="15">passwordHash</text>
+<text x="822.5" y="844.0" font-size="15">role</text>
+<text x="822.5" y="868.0" font-size="15">createdAt</text>
+<rect x="1202.5" y="763.0" width="215" height="74" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1310.0" y="788.0" font-size="16" font-weight="bold" text-anchor="middle">TradeItem</text>
+<line x1="1202.5" y1="801.0" x2="1417.5" y2="801.0" stroke="#000" stroke-width="1.3"/>
+<text x="1212.5" y="820.0" font-size="15">quantity</text>
+<rect x="1202.5" y="965.0" width="215" height="170" fill="#FFFFCC" stroke="#000" stroke-width="1.6"/>
+<text x="1310.0" y="990.0" font-size="16" font-weight="bold" text-anchor="middle">Trade</text>
+<line x1="1202.5" y1="1003.0" x2="1417.5" y2="1003.0" stroke="#000" stroke-width="1.3"/>
+<text x="1212.5" y="1022.0" font-size="15">status</text>
+<text x="1212.5" y="1046.0" font-size="15">offererConfirmed</text>
+<text x="1212.5" y="1070.0" font-size="15">receiverConfirmed</text>
+<text x="1212.5" y="1094.0" font-size="15">createdAt</text>
+<text x="1212.5" y="1118.0" font-size="15">completedAt</text>
+<text x="1115.0" y="148.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">belongs to ▶</text>
+<text x="1049.5" y="149.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1180.5" y="149.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1505.0" y="148.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ belongs to</text>
+<text x="1570.5" y="121.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1439.5" y="121.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="933.0" y="328.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ follows</text>
+<text x="934.0" y="414.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="934.0" y="242.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="725.0" y="148.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">is played in ▶</text>
+<text x="659.5" y="149.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="790.5" y="149.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="933.0" y="627.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ builds</text>
+<text x="934.0" y="686.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="934.0" y="556.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1115.0" y="498.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">contains ▶</text>
+<text x="1061.5" y="499.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1180.5" y="499.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1..*</text>
+<text x="1480.5" y="349.4" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">is for ▶</text>
+<text x="1377.0" y="443.7" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1585.5" y="256.6" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="661.9" y="360.8" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ organizes</text>
+<text x="811.8" y="704.7" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="613.1" y="245.6" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="744.8" y="491.4" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ wins</text>
+<text x="833.1" y="705.1" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..1</text>
+<text x="633.1" y="226.5" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="517.0" y="310.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">has ▼</text>
+<text x="516.0" y="254.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="516.0" y="378.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="730.0" y="472.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ is used in</text>
+<text x="790.5" y="471.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="669.5" y="471.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="716.8" y="655.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ has</text>
+<text x="770.4" y="700.4" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="661.8" y="611.3" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="335.0" y="148.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ is divided into</text>
+<text x="382.5" y="121.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="287.5" y="121.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1..*</text>
+<text x="127.0" y="298.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">contains ▼</text>
+<text x="126.0" y="218.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="126.0" y="390.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1..*</text>
+<text x="534.7" y="612.9" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ plays</text>
+<text x="770.1" y="732.4" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1..2</text>
+<text x="289.9" y="517.6" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="513.0" y="687.2" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ wins</text>
+<text x="786.9" y="797.2" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..1</text>
+<text x="238.3" y="579.1" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1314.9" y="657.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">creates ▶</text>
+<text x="1064.3" y="760.9" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1577.5" y="550.4" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1713.0" y="334.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ offers</text>
+<text x="1714.0" y="402.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1714.0" y="266.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1106.8" y="956.2" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">offers ▶</text>
+<text x="1035.8" y="900.3" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1176.6" y="1013.8" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1123.0" y="900.2" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">receives ▶</text>
+<text x="1053.5" y="844.6" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1193.8" y="954.3" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1323.0" y="906.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ contains</text>
+<text x="1324.0" y="936.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1324.0" y="864.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">2..*</text>
+<text x="1525.8" y="460.1" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">▲ is for</text>
+<text x="1354.7" y="756.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1637.6" y="270.1" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1115.0" y="818.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">gives ▶</text>
+<text x="1049.5" y="819.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1180.5" y="819.0" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1537.6" y="667.2" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">◀ is traded in</text>
+<text x="1656.8" y="575.5" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..1</text>
+<text x="1402.4" y="738.5" font-size="14" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">0..*</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphNWM1MGU0Mi1iODM2LTQ0M2ItYTNhMC05M2VmMzIxNGE1YWQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG5HD2sVD+4dEf0BplvZ5gQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyMmU3YzBiNC1hMTcyLTQzNWYtYWE1Yy01ZTVmYWRmM2ZmYWNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoYasS6oUhz6qjWkcsu6rUzAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggM2dzljWlbXjgfPnIuc/8IWfMvkdsgwOPRiQt2MtVdwSkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMHALRtQKdEtWkdBWW5oYJUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKaiLHwdmMXsZ8J3SU3YQu0cSz+CHYSMCWIgrrgV6w8UZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVB6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmE1YzUwZTQyLWI4MzYtNDQzYi1hM2EwLTkzZWYzMjE0YTVhZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjBjN2E2ZjkyLWFmMmUtNDMxMi04NWU1LTQyNTAyZDdkN2VmN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAzZ3OWNaVteOB8+ci5z/whZ8y+R2yDA49GJC3Yy1V3BKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg8ByudsA4zKdEvZ8E87oCNXOceQX3wEmvyd1XrosIxH6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg1AdkXLzUt/+p0G2fEGJh+NSyR22Q+ERj8C9LHaaMWnd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNEukJJDc0FKrTl3SE2HjkozZ6bKPySlwLr6CzCYXcGHYO6l76K2oi3nM77MjUhGn51jbtNpZ/IBDn9EO7rF+No=</c2pa:manifest></metadata></svg>

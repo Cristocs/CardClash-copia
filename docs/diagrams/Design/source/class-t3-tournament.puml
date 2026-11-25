@@ -1,0 +1,111 @@
+@startuml
+!include skin.iuml
+title Class Diagram – Tier 3, tournament part
+skinparam ranksep 50
+package controllers {
+  class TournamentController <<GrpcService>> {
+    + createTournament(request, observer) : void
+    + registerPlayer(request, observer) : void
+    + withdrawPlayer(request, observer) : void
+    + createRound(request, observer) : void
+    + getRounds(request, observer) : void
+    + updateMatchResult(request, observer) : void
+  }
+}
+package services {
+  class TournamentDataService <<Service>> {
+    + createTournament(name, organizerId, formatId, startTime, maxPlayers) : TournamentResponse
+    + getTournament(id) : Optional<TournamentResponse>
+    + listTournaments(status) : ListTournamentsResponse
+    + updateStatus(id, status, winnerId) : Optional<TournamentResponse>
+  }
+  class RegistrationDataService <<Service>> {
+    + registerPlayer(tournamentId, userId, deckId) : RegistrationResponse
+    + listRegistrations(tournamentId) : ListRegistrationsResponse
+    + withdrawPlayer(tournamentId, userId) : Optional<RegistrationResponse>
+  }
+  class RoundDataService <<Service>> {
+    + createRound(tournamentId, roundNumber, pairings) : RoundResponse
+    + getRounds(tournamentId) : ListRoundsResponse
+    + updateRoundStatus(roundId, status) : Optional<RoundResponse>
+    + updateMatchResult(matchId, player1Wins, player2Wins, winnerId) : Optional<MatchResponse>
+  }
+}
+package repository {
+  interface TournamentRepository <<interface>> {
+    + findByStatusOrderByStartTimeAsc(status) : List<TournamentEntity>
+  }
+  interface TournamentRegistrationRepository <<interface>> {
+    + findByTournamentIdOrderByRegisteredAtAsc(id) : List<TournamentRegistrationEntity>
+  }
+  interface TournamentRoundRepository <<interface>> {
+    + findByTournamentIdOrderByRoundNumberAsc(id) : List<TournamentRoundEntity>
+    + existsByTournamentIdAndRoundNumber(id, number) : boolean
+  }
+  interface TournamentMatchRepository <<interface>> {
+    + findByRoundIdOrderByTableNumberAsc(roundId) : List<TournamentMatchEntity>
+  }
+}
+package entities {
+  class TournamentEntity {
+    - id : Long
+    - name : String
+    - organizerId : Long
+    - formatId : String
+    - startTime : Instant
+    - maxPlayers : int
+    - status : String
+    - winnerId : Long
+  }
+  class TournamentRegistrationEntity {
+    - tournamentId : Long
+    - userId : Long
+    - deckId : Long
+    - wins : int
+    - losses : int
+    - draws : int
+    - withdrawn : boolean
+    + addWin() : void
+    + addLoss() : void
+    + addDraw() : void
+  }
+  class TournamentRoundEntity {
+    - id : Long
+    - tournamentId : Long
+    - roundNumber : int
+    - status : String
+  }
+  class TournamentMatchEntity {
+    - id : Long
+    - roundId : Long
+    - tableNumber : int
+    - player1Id : Long
+    - player2Id : Long
+    - winnerId : Long
+    - status : String
+    + isBye() : boolean
+    + setResult(player1Wins, player2Wins, winnerId) : void
+  }
+}
+package mappers {
+  class DtoMapper {
+    + {static} toTournamentResponse(entity) : TournamentResponse
+    + {static} toRegistrationResponse(entity) : RegistrationResponse
+    + {static} toRoundResponse(round, matches) : RoundResponse
+    + {static} toMatchResponse(match) : MatchResponse
+  }
+}
+TournamentController --> TournamentDataService
+TournamentController --> RegistrationDataService
+TournamentController --> RoundDataService
+TournamentDataService --> TournamentRepository
+RegistrationDataService --> TournamentRegistrationRepository
+RoundDataService --> TournamentRoundRepository
+RoundDataService --> TournamentMatchRepository
+RoundDataService --> TournamentRegistrationRepository
+TournamentRepository ..> TournamentEntity
+TournamentRegistrationRepository ..> TournamentRegistrationEntity
+TournamentRoundRepository ..> TournamentRoundEntity
+TournamentMatchRepository ..> TournamentMatchEntity
+services ..> DtoMapper
+@enduml

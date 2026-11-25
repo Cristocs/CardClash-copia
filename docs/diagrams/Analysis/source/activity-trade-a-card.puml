@@ -1,0 +1,46 @@
+@startuml
+!include skin.iuml
+skinparam activityBackgroundColor #FFFFCC
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFCC
+skinparam activityDiamondBorderColor black
+skinparam swimlaneBorderColor black
+title Activity Diagram – Trade a Card
+|Offerer|
+start
+:Opens the trade listings;
+|System|
+:Shows every open listing;
+|Offerer|
+:Picks a listing and one of
+his own cards to offer;
+|System|
+:Saves the offer as PROPOSED;
+|Listing owner|
+:Opens "My trades" and
+looks at the offer;
+if (Accepts the offer?) then (yes)
+  |System|
+  :Saves the trade as ACCEPTED;
+  :Declines the other open
+  offers on the same listing;
+  |Offerer|
+  :Meets the owner and
+  swaps the cards in person;
+  :Confirms the swap;
+  |Listing owner|
+  :Confirms the swap;
+  |System|
+  if (Both players confirmed?) then (yes)
+    :Saves the trade as COMPLETED
+    and closes the listing;
+  else (no)
+    :Waits for the other player;
+    detach
+  endif
+else (no)
+  |System|
+  :Saves the trade as DECLINED;
+endif
+stop
+@enduml

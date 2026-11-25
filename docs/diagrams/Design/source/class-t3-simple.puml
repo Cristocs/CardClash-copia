@@ -1,0 +1,70 @@
+@startuml
+!include skin.iuml
+skinparam nodesep 35
+skinparam ranksep 45
+title Simplified Class Diagram – Data Server (Tier 3), tournament part
+
+abstract class TournamentServiceImplBase <<generated>>
+
+class TournamentController <<GrpcService>> {
+  + createRound(request : CreateRoundRequest, observer : StreamObserver<RoundResponse>) : void
+  + registerPlayer(request : RegisterPlayerRequest, observer : StreamObserver<RegistrationResponse>) : void
+}
+
+class RoundDataService <<Service>> {
+  + createRound(tournamentId : long, roundNumber : int, pairings : List<CreateMatchMessage>) : RoundResponse
+  + updateMatchResult(matchId : long, player1Wins : int, player2Wins : int, winnerId : Long) : Optional<MatchResponse>
+}
+class RegistrationDataService <<Service>> {
+  + registerPlayer(tournamentId : long, userId : long, deckId : long) : RegistrationResponse
+}
+
+interface "JpaRepository<T, ID>" as Jpa <<Spring Data>>
+interface TournamentRoundRepository {
+  + findByTournamentIdOrderByRoundNumberAsc(tournamentId : Long) : List<TournamentRoundEntity>
+}
+interface TournamentMatchRepository {
+  + findByRoundIdOrderByTableNumberAsc(roundId : Long) : List<TournamentMatchEntity>
+}
+interface TournamentRegistrationRepository {
+  + findByTournamentIdOrderByRegisteredAtAsc(tournamentId : Long) : List<TournamentRegistrationEntity>
+}
+
+class TournamentRoundEntity {
+  - tournamentId : Long
+  - roundNumber : int
+  - status : String
+}
+class TournamentMatchEntity {
+  - roundId : Long
+  - tableNumber : int
+  - player1Id : Long
+  - player2Id : Long
+  - winnerId : Long
+  + isBye() : boolean
+  + setResult(player1Wins : int, player2Wins : int, winnerId : Long) : void
+}
+class TournamentRegistrationEntity {
+  - wins : int
+  - losses : int
+  - draws : int
+  - withdrawn : boolean
+  + addWin() : void
+  + addLoss() : void
+  + addDraw() : void
+}
+
+TournamentServiceImplBase <|-- TournamentController
+TournamentController --> RoundDataService
+TournamentController --> RegistrationDataService
+RoundDataService --> TournamentRoundRepository
+RoundDataService --> TournamentMatchRepository
+RoundDataService --> TournamentRegistrationRepository
+RegistrationDataService --> TournamentRegistrationRepository
+Jpa <|-- TournamentRoundRepository
+Jpa <|-- TournamentMatchRepository
+Jpa <|-- TournamentRegistrationRepository
+TournamentRoundRepository ..> TournamentRoundEntity
+TournamentMatchRepository ..> TournamentMatchEntity
+TournamentRegistrationRepository ..> TournamentRegistrationEntity
+@enduml

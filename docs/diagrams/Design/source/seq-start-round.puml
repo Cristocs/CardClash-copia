@@ -1,0 +1,60 @@
+@startuml
+!include skin.iuml
+title Sequence Diagram – Start Round
+hide footbox
+autonumber
+actor Admin
+box "Tier 1 – Client" #FFFDE7
+  participant "details : TournamentDetails" as Page
+end box
+box "Tier 2 – Logic Server" #FFF8E1
+  participant "controller : TournamentsController" as Ctrl
+  participant "SwissRules" as Swiss <<static>>
+  participant "client : TournamentGrpcClient" as Client
+end box
+box "Tier 3 – Data Server" #FFFDE7
+  participant "service : TournamentController" as T3
+  participant "roundService : RoundDataService" as DS
+end box
+database "Database" as DB
+
+Admin -> Page : click "Start round"
+activate Page
+Page -> Ctrl : POST api/tournaments/{id}/rounds
+activate Ctrl
+Ctrl -> Ctrl : check that the user is an admin\nand that the round can start
+note right of Ctrl : reads the user, the tournament, its registrations\nand its rounds through gRPC, then asks\nUserRules and RoundRules. In the first round\nit also sets the tournament to RUNNING
+alt not an admin, or the round cannot start
+  Ctrl --> Page : 403 Forbidden / 409 Conflict (reason)
+  Page --> Admin : show the reason
+else the round can start
+  Ctrl -> Swiss : Standings(registrations, rounds)
+  activate Swiss
+  Swiss --> Ctrl : standings
+  deactivate Swiss
+  Ctrl -> Swiss : Pair(standings, rounds, random)
+  activate Swiss
+  Swiss --> Ctrl : pairings
+  deactivate Swiss
+  Ctrl -> Client : CreateRoundAsync(tournamentId, roundNumber, pairings)
+  activate Client
+  Client -> T3 : createRound(request)
+  activate T3
+  T3 -> DS : createRound(tournamentId, roundNumber, pairings)
+  activate DS
+  DS -> DB : INSERT round and matches
+  activate DB
+  DB --> DS : saved
+  deactivate DB
+  DS --> T3 : RoundResponse
+  deactivate DS
+  T3 --> Client : RoundResponse
+  deactivate T3
+  Client --> Ctrl : RoundDto
+  deactivate Client
+  Ctrl --> Page : 201 Created (RoundDto)
+  Page --> Admin : show the new round and its tables
+end
+deactivate Ctrl
+deactivate Page
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+!include skin.iuml
+title Package Diagram – Tier 3 (Data Server)
+package "Protos" as protos {
+  package "generated gRPC code" as gen {
+  }
+}
+package "dk.via.pro3.tcglogicserverjava" as t3 {
+  package controllers {
+  }
+  package services {
+  }
+  package mappers {
+  }
+  package repository {
+  }
+  package entities {
+  }
+}
+controllers ..> services
+controllers ..> gen
+services ..> repository
+services ..> mappers
+services ..> entities
+services ..> gen
+mappers ..> entities
+mappers ..> gen
+repository ..> entities
+@enduml

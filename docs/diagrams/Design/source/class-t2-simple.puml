@@ -1,0 +1,54 @@
+@startuml
+!include skin.iuml
+skinparam nodesep 35
+skinparam ranksep 45
+title Simplified Class Diagram – Logic Server (Tier 2), tournament part
+
+class TournamentsController <<ApiController>> {
+  + Register(id : long, request : RegisterPlayerDto) : Task<ActionResult<RegistrationDto>>
+  + StartRound(id : long, request : TournamentActionDto) : Task<ActionResult<RoundDto>>
+  + ReportResult(id : long, matchId : long, request : MatchResultDto) : Task<ActionResult<MatchDto>>
+}
+
+class RoundRules <<static>> {
+  + {static} CheckCanStartRound(tournament : TournamentDto, registrations : List<RegistrationDto>, rounds : List<RoundDto>) : string?
+  + {static} CheckResult(result : MatchResultDto) : string?
+}
+class SwissRules <<static>> {
+  + {static} Standings(registrations : List<RegistrationDto>, rounds : List<RoundDto>) : List<StandingDto>
+  + {static} Pair(standings : List<StandingDto>, rounds : List<RoundDto>, random : Random) : List<Pairing>
+}
+class UserRules <<static>> {
+  + {static} CheckIsAdmin(user : UserDto) : string?
+}
+class DeckValidator {
+  + Validate(entries : List<DeckEntries>, cards : List<Card>, format : Format) : DeckValidationResult
+}
+
+interface ITournamentClient {
+  + GetTournamentAsync(id : long) : Task<TournamentDto>
+  + GetRoundsAsync(tournamentId : long) : Task<List<RoundDto>>
+  + CreateRoundAsync(tournamentId : long, roundNumber : int, pairings : List<Pairing>) : Task<RoundDto>
+  + RegisterPlayerAsync(tournamentId : long, request : RegisterPlayerDto) : Task<RegistrationDto>
+}
+interface IUserClient {
+  + GetUserAsync(id : long) : Task<UserDto>
+}
+class TournamentGrpcClient
+class UserGrpcClient
+class TournamentServiceClient <<generated>>
+class UserServiceClient <<generated>>
+
+TournamentsController .left.> RoundRules
+RoundRules -[hidden]down- SwissRules
+SwissRules -[hidden]down- UserRules
+TournamentsController ..> SwissRules
+TournamentsController ..> UserRules
+TournamentsController --> DeckValidator
+TournamentsController --> ITournamentClient
+TournamentsController --> IUserClient
+ITournamentClient <|.. TournamentGrpcClient
+IUserClient <|.. UserGrpcClient
+TournamentGrpcClient --> TournamentServiceClient
+UserGrpcClient --> UserServiceClient
+@enduml

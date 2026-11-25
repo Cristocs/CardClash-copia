@@ -1,0 +1,37 @@
+@startuml
+!include skin.iuml
+title Package Diagram – Tier 2 (Logic Server)
+package "gRPC" as grpc {
+  package "TCG.Grpc (generated code)" as gen {
+  }
+  package "Grpc.Core (library)" as core {
+  }
+}
+package "TCG.Shared" as shared {
+  package Dtos {
+  }
+  package Model {
+  }
+  package Results {
+  }
+}
+package "TCGLogicServer" as t2 {
+  package Controllers {
+  }
+  package Validation {
+  }
+  package Services {
+  }
+  package Filters {
+  }
+}
+Controllers ..> Validation
+Controllers ..> Services
+Services ..> Validation
+Controllers ...> shared
+Validation ..> shared
+Services ..> shared
+Services ..> grpc
+Controllers ..> grpc
+Filters ..> grpc
+@enduml
