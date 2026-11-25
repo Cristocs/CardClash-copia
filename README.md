@@ -1,6 +1,6 @@
-# TcgManagerApp
+# CardClash
 
-TCG Tournament System for SEP3 (VIA Engineering), Group 5.
+TCG Tournament System for SEP3 (VIA Engineering), Group 9.
 
 ## Architecture
 
