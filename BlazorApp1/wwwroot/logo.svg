@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- two cards that clash, with a spark where they meet -->
+  <rect width="64" height="64" rx="14" fill="#3f3cbb"/>
+  <g transform="translate(7 7) scale(0.78)">
+    <rect x="9" y="15" width="24" height="34" rx="4" transform="rotate(-15 21 32)" fill="#1b1a47" stroke="#ffffff" stroke-width="2.5"/>
+    <rect x="31" y="15" width="24" height="34" rx="4" transform="rotate(15 43 32)" fill="#e63946" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M36 5 L24 33 H31 L27 59 L41 27 H34 L39 5 Z" fill="#ffb703" stroke="#1b1a47" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -7,34 +7,42 @@
 @inject AuthState Auth
 @inject NavigationManager Navigation
 
-<PageTitle>Log in</PageTitle>
+<PageTitle>Log in · CardClash</PageTitle>
 
-<h1>Log in</h1>
+<div class="auth-card panel">
+    <div>
+        <div class="auth-logo"><img src="logo.svg" alt="" width="36" height="36" /> CardClash</div>
+        <h1>Log in</h1>
+        <p class="text-muted">Welcome back. Log in to manage your decks, tournaments and trades.</p>
 
-@if (Auth.User is not null)
-{
-    <div class="alert alert-info">You are logged in as <strong>@Auth.User.Username</strong>.</div>
-}
+        @if (Auth.User is not null)
+        {
+            <div class="alert alert-info">You are logged in as <strong>@Auth.User.Username</strong>.</div>
+        }
 
-@if (errorMessage is not null)
-{
-    <div class="alert alert-warning">@errorMessage</div>
-}
+        @if (errorMessage is not null)
+        {
+            <div class="alert alert-warning">@errorMessage</div>
+        }
 
-<div style="max-width: 22rem;">
-    <div class="mb-2">
-        <label class="form-label small mb-0">Username</label>
-        <input class="form-control" @bind="form.Username" autocomplete="username" />
+        <div class="mb-2">
+            <label class="form-label small mb-0">Username</label>
+            <input class="form-control" @bind="form.Username" autocomplete="username" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label small mb-0">Password</label>
+            <input class="form-control" type="password" @bind="form.Password" autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary w-100" @onclick="LogInAsync" disabled="@isLoading">Log in</button>
+        <p class="small text-muted mt-3 mb-0">No account yet? <a href="register">Register</a></p>
     </div>
-    <div class="mb-3">
-        <label class="form-label small mb-0">Password</label>
-        <input class="form-control" type="password" @bind="form.Password" autocomplete="current-password" />
-    </div>
-    <button class="btn btn-primary" @onclick="LogInAsync" disabled="@isLoading">Log in</button>
-    <p class="small text-muted mt-3">No account yet? <a href="register">Register</a></p>
 </div>
 
 @code {
+    // the page that sent the user here, e.g. login?returnUrl=decks
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
     private LoginDto form = new();
     private bool isLoading;
     private string? errorMessage;
@@ -70,7 +78,11 @@
 
             var user = await response.Content.ReadFromJsonAsync<UserDto>();
             await Auth.LogInAsync(user!);
-            Navigation.NavigateTo("decks");   // UC2 step 4: the start page
+            // only a page of this app, never another site
+            var next = !string.IsNullOrEmpty(ReturnUrl) && Uri.IsWellFormedUriString(ReturnUrl, UriKind.Relative) && !ReturnUrl.StartsWith("/")
+                ? ReturnUrl
+                : "decks";   // UC2 step 4: the start page
+            Navigation.NavigateTo(next);
         }
         catch (HttpRequestException)
         {

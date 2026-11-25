@@ -11,8 +11,9 @@
 }
 else
 {
-    <span>
-        Logged in as <strong>@Auth.User.Username</strong>
+    <span class="d-flex align-items-center">
+        <span class="user-avatar">@Initial(Auth.User.Username)</span>
+        <strong>@Auth.User.Username</strong>
         @if (Auth.IsAdmin)
         {
             <span class="badge bg-dark ms-1">admin</span>
@@ -35,6 +36,10 @@ else
         await Auth.LogOutAsync();
         Navigation.NavigateTo("login", forceLoad: true);
     }
+
+    // first letter for the avatar, "?" if the username is empty
+    private static string Initial(string? username) =>
+        string.IsNullOrEmpty(username) ? "?" : username[..1].ToUpper();
 
     private void Redraw() => InvokeAsync(StateHasChanged);
 

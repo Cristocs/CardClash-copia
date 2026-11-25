@@ -6,17 +6,11 @@
 @implements IDisposable
 @inject HttpClient Http
 @inject AuthState Auth
+@inject NavigationManager Navigation
 
-<PageTitle>Trade listings</PageTitle>
+<PageTitle>Trade listings · CardClash</PageTitle>
 
 <h1>Trade listings</h1>
-
-@* Logged in: you act as yourself. Not logged in: pick the user by hand. *@
-<div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
-    <label class="text-nowrap">Acting as user</label>
-    <input class="form-control" type="number" min="1" @bind="userId" />
-    <button class="btn btn-outline-secondary" @onclick="LoadAllAsync" disabled="@isLoading">Reload</button>
-</div>
 
 @if (errorMessage is not null)
 {
@@ -99,7 +93,7 @@ else
 <h4 class="mt-4">My listings</h4>
 @if (mine.Count == 0)
 {
-    <p>User @userId has no listings.</p>
+    <p>You have no listings yet.</p>
 }
 else
 {
@@ -148,7 +142,7 @@ else
 }
 
 @code {
-    private long userId = 2;
+    private long userId;
     private List<TradeListingDto> market = [];
     private List<TradeListingDto> mine = [];
 
@@ -168,9 +162,7 @@ else
     private string? errorMessage;
     private string? infoMessage;
 
-    protected override async Task OnInitializedAsync() => await LoadAllAsync();
-
-    // R-56: logged in = act as that user. Only known after the first render (session storage needs JavaScript).
+    // R-56: the logged-in user is only known after the first render (session storage needs JavaScript)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -178,12 +170,16 @@ else
 
         Auth.Changed += OnAuthChanged;
         await Auth.LoadAsync();
-        if (Auth.User is not null && Auth.User.Id != userId)
+        if (Auth.User is null)
         {
-            userId = Auth.User.Id;
-            await LoadAllAsync();
-            StateHasChanged();
+            // only for logged-in users: back here after logging in
+            Navigation.NavigateTo("login?returnUrl=listings");
+            return;
         }
+
+        userId = Auth.User.Id;
+        await LoadAllAsync();
+        StateHasChanged();
     }
 
     private void OnAuthChanged() => InvokeAsync(StateHasChanged);

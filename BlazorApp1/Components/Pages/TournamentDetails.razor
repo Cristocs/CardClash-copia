@@ -13,7 +13,7 @@
    One page per tournament: sign up with a deck (UC5), withdraw (UC7), see the pairings of every round (UC8),
    enter results (UC9) and the standings. Admins also start rounds and end the tournament (UC10). *@
 
-<PageTitle>@(tournament?.Name ?? "Tournament")</PageTitle>
+<PageTitle>@(tournament?.Name ?? "Tournament") · CardClash</PageTitle>
 
 <p><a href="tournaments">&larr; All tournaments</a></p>
 
@@ -36,26 +36,20 @@ else
     <p class="text-muted">
         @tournament.FormatId · @tournament.StartTime.ToLocalTime().ToString("dd MMM yyyy HH:mm") ·
         @ActivePlayers / @tournament.MaxPlayers players ·
-        <span class="badge @StatusBadge(tournament.Status)">@tournament.Status</span>
+        <span class="@StatusBadge(tournament.Status)">@StatusText(tournament.Status)</span>
         @if (tournament.WinnerId is long winnerId)
         {
             <span class="ms-2">Winner: <strong>@PlayerName(winnerId)</strong></span>
         }
     </p>
 
-    @if (!Auth.IsLoggedIn)
-    {
-        @* Not logged in: pick the user by hand, like the other pages *@
-        <div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
-            <label class="text-nowrap">Acting as user</label>
-            <input class="form-control" type="number" min="1" @bind="userId" />
-            <button class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@isLoading">Reload</button>
-        </div>
-    }
-
     @* ── R-54 Registration and withdraw ── *@
     <h4 class="mt-4">Your registration</h4>
-    @if (myRegistration is null)
+    @if (!Auth.IsLoggedIn)
+    {
+        <p><a href="login?returnUrl=tournaments/@Id">Log in</a> to sign up for this tournament.</p>
+    }
+    else if (myRegistration is null)
     {
         @if (tournament.Status != "REGISTRATION")
         {
@@ -148,7 +142,7 @@ else
                 @foreach (var s in standings)
                 {
                     <tr class="@(s.Withdrawn ? "text-muted" : "") @(s.UserId == CurrentUserId ? "table-info" : "")">
-                        <td>@s.Rank</td>
+                        <td><span class="@RankClass(s.Rank)">@s.Rank</span></td>
                         <td>
                             @PlayerName(s.UserId)
                             @if (s.Withdrawn)
@@ -170,7 +164,7 @@ else
     {
         <h4 class="mt-4">
             Round @round.RoundNumber
-            <span class="badge @StatusBadge(round.Status) fs-6 align-middle">@round.Status</span>
+            <span class="@StatusBadge(round.Status) align-middle">@StatusText(round.Status)</span>
         </h4>
         <table class="table table-sm align-middle" style="max-width: 52rem;">
             <thead>
@@ -235,7 +229,6 @@ else
     private List<DeckDto> myDecks = [];
     private Dictionary<long, MatchResultDto> resultInputs = new();
 
-    private long userId = 2;
     private long? selectedDeckId;
     private bool confirmWithdraw;
     private DeckDto? rejectedDeck;
@@ -245,7 +238,7 @@ else
     private string? errorMessage;
     private string? infoMessage;
 
-    private long CurrentUserId => Auth.User?.Id ?? userId;
+    private long CurrentUserId => Auth.User?.Id ?? 0;
     private RegistrationDto? myRegistration => registrations.FirstOrDefault(r => r.UserId == CurrentUserId);
     private int ActivePlayers => registrations.Count(r => !r.Withdrawn);
     private int FreeSpots => (tournament?.MaxPlayers ?? 0) - ActivePlayers;
@@ -294,7 +287,8 @@ else
             standings = await Http.GetFromJsonAsync<List<StandingDto>>($"api/tournaments/{Id}/standings") ?? [];
             rounds = await Http.GetFromJsonAsync<List<RoundDto>>($"api/tournaments/{Id}/rounds") ?? [];
 
-            var decks = await Http.GetFromJsonAsync<List<DeckDto>>($"api/users/{CurrentUserId}/decks") ?? [];
+            // only logged-in users have decks to register with
+            List<DeckDto> decks = Auth.User is null ? [] : await Http.GetFromJsonAsync<List<DeckDto>>($"api/users/{CurrentUserId}/decks") ?? [];
             myDecks = decks
                 .Where(d => string.Equals(d.FormatId, tournament!.FormatId, StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -441,12 +435,22 @@ else
         }
     }
 
+    // gold, silver and bronze only once the tournament is over
+    private string RankClass(int rank) => tournament?.Status == "FINISHED" && rank <= 3 ? $"rank rank-{rank}" : "";
+
     private static string StatusBadge(string status) => status switch
     {
-        "REGISTRATION" => "bg-primary",
-        "RUNNING" => "bg-warning text-dark",
-        "FINISHED" => "bg-secondary",
-        _ => "bg-light text-dark"
+        "REGISTRATION" => "status status-open",
+        "RUNNING" => "status status-running",
+        _ => "status status-finished"
+    };
+
+    private static string StatusText(string status) => status switch
+    {
+        "REGISTRATION" => "Open",
+        "RUNNING" => "In progress",
+        "FINISHED" => "Finished",
+        _ => status
     };
 
     // HTTP error from T2 -> message for the user

@@ -1,7 +1,109 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@using TCG.Shared.Dtos
+@implements IDisposable
+@inject HttpClient Http
+@inject AuthState Auth
 
-<PageTitle>Home</PageTitle>
+<PageTitle>CardClash</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="home-hero">
+    <div>
+        <h1>Swiss tournaments and card trades in one place</h1>
+        <p class="lead mb-4">
+            Check your deck against the Standard rules, sign up for tournaments at your local store
+            and swap cards with other players, one card for another.
+        </p>
+        @if (Auth.User is null)
+        {
+            <a class="btn btn-primary btn-lg me-2" href="register">Create account</a>
+            <a class="btn btn-outline-secondary btn-lg" href="login">Log in</a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg me-2" href="tournaments">Browse tournaments</a>
+            <a class="btn btn-outline-secondary btn-lg" href="decks">My decks</a>
+        }
+    </div>
 
-Welcome to your new app.
+    @* the tournaments you can still sign up for, straight from T2 *@
+    <div class="panel">
+        <h2 class="h5 mb-3">Open for registration</h2>
+        @if (openTournaments is null)
+        {
+            <p class="text-muted mb-0">Loading...</p>
+        }
+        else if (openTournaments.Count == 0)
+        {
+            <p class="text-muted mb-0">No tournaments are open right now.</p>
+        }
+        else
+        {
+            <ul class="open-list">
+                @foreach (var t in openTournaments.Take(4))
+                {
+                    <li>
+                        <div>
+                            <a href="tournaments/@t.Id" class="fw-semibold">@t.Name</a>
+                            <div class="when">@t.StartTime.ToLocalTime().ToString("ddd d MMM, HH:mm")</div>
+                        </div>
+                        <span class="spots">Up to @t.MaxPlayers players</span>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="d-inline-block mt-2 small fw-semibold" href="tournaments">All tournaments</a>
+    </div>
+</section>
+
+<section class="features">
+    <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="3" width="13" height="17" rx="2" /><path d="M4 7v12a2 2 0 0 0 2 2h9" /><path d="m11 11 2 2 4-4" />
+        </svg>
+        <h2>Legal decks</h2>
+        <p>Paste a deck list and see every rule it breaks, next to the card that breaks it.</p>
+    </div>
+    <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /><path d="M12 13v4M8 21h8M9 17h6v4H9z" />
+        </svg>
+        <h2>Swiss pairing</h2>
+        <p>Players with the same score meet, nobody plays the same opponent twice, and everyone plays every round.</p>
+    </div>
+    <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7h15M15 4l3 3-3 3M21 17H6M9 14l-3 3 3 3" />
+        </svg>
+        <h2>Card-for-card trades</h2>
+        <p>No money changes hands. A trade is only complete when both players confirm the swap.</p>
+    </div>
+</section>
+
+@code {
+    private List<TournamentDto>? openTournaments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Auth.Changed += Redraw;
+        try
+        {
+            openTournaments = await Http.GetFromJsonAsync<List<TournamentDto>>("api/tournaments?status=REGISTRATION") ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            openTournaments = [];   // T2 not running: the page still works
+        }
+    }
+
+    // the logged-in user is only known after the first render (session storage needs JavaScript)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await Auth.LoadAsync();
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= Redraw;
+}

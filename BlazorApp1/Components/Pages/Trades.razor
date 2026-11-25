@@ -6,18 +6,12 @@
 @implements IDisposable
 @inject HttpClient Http
 @inject AuthState Auth
+@inject NavigationManager Navigation
 
-<PageTitle>My trades</PageTitle>
+<PageTitle>My trades · CardClash</PageTitle>
 
 <h1>My trades</h1>
 <p class="text-muted">Card for card, no money. After an offer is accepted, meet the other player, swap the cards in person, and both confirm here.</p>
-
-@* Logged in: you act as yourself. Not logged in: pick the user by hand. *@
-<div class="d-flex gap-2 align-items-center mb-3" style="max-width: 24rem;">
-    <label class="text-nowrap">Acting as user</label>
-    <input class="form-control" type="number" min="1" @bind="userId" />
-    <button class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@isLoading">Reload</button>
-</div>
 
 @if (errorMessage is not null)
 {
@@ -30,7 +24,7 @@
 
 @if (trades.Count == 0)
 {
-    <p>User @userId has no trades yet. Make an offer from <a href="listings">Trade listings</a>.</p>
+    <p>You have no trades yet. Make an offer from <a href="listings">Trade listings</a>.</p>
 }
 else
 {
@@ -87,16 +81,14 @@ else
 }
 
 @code {
-    private long userId = 2;
+    private long userId;
     private List<TradeDto> trades = [];
 
     private bool isLoading;
     private string? errorMessage;
     private string? infoMessage;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
-
-    // R-56: logged in = act as that user. Only known after the first render (session storage needs JavaScript).
+    // R-56: the logged-in user is only known after the first render (session storage needs JavaScript)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -104,12 +96,16 @@ else
 
         Auth.Changed += OnAuthChanged;
         await Auth.LoadAsync();
-        if (Auth.User is not null && Auth.User.Id != userId)
+        if (Auth.User is null)
         {
-            userId = Auth.User.Id;
-            await LoadAsync();
-            StateHasChanged();
+            // only for logged-in users: back here after logging in
+            Navigation.NavigateTo("login?returnUrl=trades");
+            return;
         }
+
+        userId = Auth.User.Id;
+        await LoadAsync();
+        StateHasChanged();
     }
 
     private void OnAuthChanged() => InvokeAsync(StateHasChanged);

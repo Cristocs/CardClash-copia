@@ -9,16 +9,11 @@
 @implements IDisposable
 @inject HttpClient Http
 @inject AuthState Auth
+@inject NavigationManager Navigation
 
-<PageTitle>My decks</PageTitle>
+<PageTitle>My decks · CardClash</PageTitle>
 
 <h1>My decks</h1>
-
-@* Logged in: your own decks. Not logged in: type the user id by hand. *@
-<div class="d-flex gap-2 mb-3" style="max-width: 20rem;">
-    <input class="form-control" type="number" min="1" @bind="userId" placeholder="User id" />
-    <button class="btn btn-primary" @onclick="LoadAsync" disabled="@isLoading">Load</button>
-</div>
 
 @if (errorMessage is not null)
 {
@@ -82,21 +77,11 @@
         </div>
     </div>
 
-    <div class="row" style="max-width: 60rem;">
-        <div class="col-md-6 mb-3">
-            <label class="form-label small mb-0">Paste a list (one card per line, e.g. <code>4 me5-48</code>)</label>
-            <textarea class="form-control font-monospace" rows="6" @bind="pastedList"
-                      placeholder="@("4 me5-48\n1 sv5-153\n55 sve-7")"></textarea>
-            <button class="btn btn-sm btn-outline-secondary mt-2" @onclick="AddPasted">Add these cards</button>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label small mb-0">Or add one card</label>
-            <div class="d-flex gap-2">
-                <input class="form-control font-monospace" @bind="newCardId" placeholder="Card id, e.g. me5-48" />
-                <input class="form-control" type="number" min="1" style="max-width: 6rem;" @bind="newQuantity" />
-                <button class="btn btn-sm btn-outline-secondary" @onclick="AddOne">Add</button>
-            </div>
-        </div>
+    <div class="mb-3" style="max-width: 40rem;">
+        <label class="form-label small mb-0">Cards (one card per line: quantity and card id, e.g. <code>4 me5-48</code>)</label>
+        <textarea class="form-control font-monospace" rows="6" @bind="pastedList"
+                  placeholder="@("4 me5-48\n1 sv5-153\n55 sve-7")"></textarea>
+        <button class="btn btn-sm btn-outline-secondary mt-2" @onclick="AddPasted">Add these cards</button>
     </div>
 
     @if (newCards.Count > 0)
@@ -112,7 +97,7 @@
 }
 
 @code {
-    private long userId = 2;
+    private long userId;
     private List<DeckDto>? decks;
     private long? openDeckId;
     private DeckDto? openDeck;
@@ -121,15 +106,13 @@
     private string newName = "";
     private string newFormat = "standard";
     private string pastedList = "";
-    private string newCardId = "";
-    private int newQuantity = 1;
     private List<DeckEntries> newCards = [];
     private DeckValidationResult? newDeckResult;
 
     private bool isLoading;
     private string? errorMessage;
 
-    // R-56: logged in = act as that user. Only known after the first render (session storage needs JavaScript).
+    // R-56: the logged-in user is only known after the first render (session storage needs JavaScript)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -137,12 +120,16 @@
 
         Auth.Changed += OnAuthChanged;
         await Auth.LoadAsync();
-        if (Auth.User is not null)
+        if (Auth.User is null)
         {
-            userId = Auth.User.Id;
-            await LoadAsync();
-            StateHasChanged();
+            // only for logged-in users: back here after logging in
+            Navigation.NavigateTo("login?returnUrl=decks");
+            return;
         }
+
+        userId = Auth.User.Id;
+        await LoadAsync();
+        StateHasChanged();
     }
 
     private void OnAuthChanged() => InvokeAsync(StateHasChanged);
@@ -217,19 +204,6 @@
             errorMessage = "Could not read: " + string.Join(", ", unreadable) + ". Use one card per line, e.g. 4 me5-48.";
         else
             pastedList = "";
-    }
-
-    private void AddOne()
-    {
-        errorMessage = null;
-        if (string.IsNullOrWhiteSpace(newCardId) || newQuantity < 1)
-        {
-            errorMessage = "Type a card id and a quantity of at least 1.";
-            return;
-        }
-        AddCard(newCardId, newQuantity);
-        newCardId = "";
-        newQuantity = 1;
     }
 
     // the same card twice is merged into one line (T2 rejects a card listed twice)

@@ -1,23 +1,91 @@
+:root {
+    --cc-ink: #15172b;
+    --cc-text: #2a2d45;
+    --cc-muted: #5f6480;
+    --cc-line: #e2e5ef;
+    --cc-paper: #f5f6fa;
+    --cc-indigo: #3f3cbb;
+    --cc-indigo-soft: #ecebfb;
+    --cc-red: #e63946;
+    --cc-amber: #ffb703;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--cc-text);
+}
+
+body {
+    background-color: var(--cc-paper);
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--cc-ink);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+}
+
+.text-muted {
+    color: var(--cc-muted) !important;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--cc-indigo);
+}
+
+.btn {
+    font-weight: 600;
+    border-radius: 0.5rem;
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--cc-indigo);
+    border-color: var(--cc-indigo);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #322fa0;
+    border-color: #322fa0;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #8f8de0;
 }
 
-.content {
-    padding-top: 1.1rem;
+.btn-outline-primary {
+    color: var(--cc-indigo);
+    border-color: var(--cc-indigo);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--cc-indigo);
+    border-color: var(--cc-indigo);
+}
+
+.form-control, .form-select {
+    border-color: var(--cc-line);
+    border-radius: 0.5rem;
+}
+
+.table {
+    --bs-table-bg: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+    .table th {
+        color: var(--cc-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+.panel h2 {
+    font-weight: 700;
 }
 
 h1:focus {
@@ -57,4 +125,211 @@ h1:focus {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
+}
+
+/* ── CardClash pages ── */
+
+.panel {
+    background: #ffffff;
+    border: 1px solid var(--cc-line);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+}
+
+/* home */
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding: 2rem 0 2.5rem;
+}
+
+    .home-hero h1 {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        max-width: 18ch;
+    }
+
+    .home-hero .lead {
+        color: var(--cc-muted);
+        font-size: 1.1rem;
+        max-width: 44ch;
+    }
+
+.open-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+    .open-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--cc-line);
+    }
+
+    .open-list .when {
+        color: var(--cc-muted);
+        font-size: 0.875rem;
+    }
+
+    .open-list .spots {
+        white-space: nowrap;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--cc-indigo);
+    }
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--cc-line);
+}
+
+    .features svg {
+        width: 1.75rem;
+        height: 1.75rem;
+        color: var(--cc-indigo);
+        margin-bottom: 0.75rem;
+    }
+
+    .features h2 {
+        font-size: 1.05rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .features p {
+        color: var(--cc-muted);
+        margin: 0;
+    }
+
+/* log in and register */
+.auth-card {
+    max-width: 26rem;
+    margin: 3rem auto;
+    padding: 2.25rem;
+}
+
+    .auth-card .auth-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--cc-ink);
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-card h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+    }
+
+/* tournaments */
+.tournament-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1rem;
+    max-width: 62rem;
+}
+
+    .tournament-grid .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .tournament-grid h2 {
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+        .tournament-grid h2 a {
+            color: var(--cc-ink);
+            text-decoration: none;
+        }
+
+    .tournament-grid .btn {
+        align-self: flex-start;
+        margin-top: 0.75rem;
+    }
+
+.status {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-open {
+    background: var(--cc-indigo-soft);
+    color: var(--cc-indigo);
+}
+
+.status-running {
+    background: #fff3d6;
+    color: #8a5a00;
+}
+
+.status-finished {
+    background: #eceef3;
+    color: var(--cc-muted);
+}
+
+/* final standings: the top three */
+.rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.rank-1 {
+    background: #fbe7a1;
+    color: #6b4e00;
+}
+
+.rank-2 {
+    background: #e3e6ee;
+    color: #3d4256;
+}
+
+.rank-3 {
+    background: #f3d6c2;
+    color: #6e3a17;
+}
+
+.user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--cc-indigo-soft);
+    color: var(--cc-indigo);
+    font-weight: 700;
+}
+
+@media (max-width: 860px) {
+    .home-hero, .features {
+        grid-template-columns: 1fr;
+    }
+
+    .home-hero h1 {
+        font-size: 2rem;
+    }
 }

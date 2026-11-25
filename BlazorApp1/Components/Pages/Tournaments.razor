@@ -7,7 +7,7 @@
 @inject HttpClient Http
 @inject AuthState Auth
 
-<PageTitle>Tournaments</PageTitle>
+<PageTitle>Tournaments · CardClash</PageTitle>
 
 <h1>Tournaments</h1>
 
@@ -17,33 +17,29 @@
 }
 
 @* Only admins organize tournaments (UC4). Logged in as an admin, you are the organizer. *@
-@if (Auth.IsLoggedIn && !Auth.IsAdmin)
+@if (!Auth.IsAdmin)
 {
     <p class="text-muted">Pick a tournament to sign up. Only admins can create tournaments.</p>
 }
 else
 {
+<div class="panel mb-4" style="max-width: 62rem;">
 <h5>Create a tournament</h5>
-<div class="d-flex flex-wrap gap-2 mb-4 align-items-end" style="max-width: 60rem;">
+<div class="d-flex flex-wrap gap-2 align-items-end">
     <div>
         <label class="form-label small mb-0">Name</label>
         <input class="form-control" @bind="newTournament.Name" placeholder="e.g. Copenhagen Weekly" />
     </div>
-    @if (!Auth.IsLoggedIn)
-    {
-        <div style="max-width: 8rem;">
-            <label class="form-label small mb-0">Organizer id</label>
-            <input class="form-control" type="number" min="1" @bind="newTournament.OrganizerId" />
-        </div>
-    }
     <div>
         <label class="form-label small mb-0">Start</label>
         <input class="form-control" type="datetime-local" @bind="newStartTime" />
     </div>
     <div style="max-width: 8rem;">
+        <label class="form-label small mb-0">Max players</label>
         <input class="form-control" type="number" min="2" @bind="newTournament.MaxPlayers" />
     </div>
-    <button class="btn btn-success" @onclick="CreateAsync" disabled="@isLoading">Create</button>
+    <button class="btn btn-primary" @onclick="CreateAsync" disabled="@isLoading">Create tournament</button>
+</div>
 </div>
 }
 
@@ -67,36 +63,21 @@ else if (tournaments.Count == 0)
 }
 else
 {
-    <table class="table table-sm" style="max-width: 60rem;">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Name</th>
-                <th>Start</th>
-                <th>Players</th>
-                <th>Status</th>
-                <th>Winner</th>
-                <th style="width: 6rem;"></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var t in tournaments)
-            {
-                <tr>
-                    <td>@t.Id</td>
-                    <td><a href="tournaments/@t.Id">@t.Name</a></td>
-                    <td>@t.StartTime.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
-                    <td>@t.MaxPlayers</td>
-                    <td><span class="badge @StatusBadge(t.Status)">@t.Status</span></td>
-                    <td>@(t.WinnerId?.ToString() ?? "-")</td>
-                    <td>
-                        @* R-52/R-54: rounds, standings, registration and withdraw are on the tournament's own page *@
-                        <a class="btn btn-sm btn-outline-primary" href="tournaments/@t.Id">Open</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="tournament-grid">
+        @foreach (var t in tournaments)
+        {
+            <div class="panel">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h2><a href="tournaments/@t.Id">@t.Name</a></h2>
+                    <span class="@StatusBadge(t.Status)">@StatusText(t.Status)</span>
+                </div>
+                <span class="small text-muted">@t.StartTime.ToLocalTime().ToString("ddd d MMM yyyy, HH:mm")</span>
+                <span class="small text-muted">Up to @t.MaxPlayers players, @(t.FormatId) format</span>
+                @* R-52/R-54: rounds, standings, registration and withdraw are on the tournament's own page *@
+                <a class="btn btn-sm btn-outline-primary" href="tournaments/@t.Id">View tournament</a>
+            </div>
+        }
+    </div>
 }
 
 @code {
@@ -125,7 +106,7 @@ else
 
     public void Dispose() => Auth.Changed -= OnAuthChanged;
 
-    private static CreateTournamentDto NewForm() => new() { OrganizerId = 1, FormatId = "standard", MaxPlayers = 8 };
+    private static CreateTournamentDto NewForm() => new() { FormatId = "standard", MaxPlayers = 8 };
 
     // GET api/tournaments (?status=...)
     private async Task LoadAsync()
@@ -166,9 +147,14 @@ else
             return;
         }
 
+        if (Auth.User is null)
+        {
+            errorMessage = "Log in as an admin to create a tournament.";
+            return;
+        }
+
         newTournament.StartTime = new DateTimeOffset(newStartTime);   // local time -> with offset, T2 sends it as UTC
-        if (Auth.User is not null)
-            newTournament.OrganizerId = Auth.User.Id;
+        newTournament.OrganizerId = Auth.User.Id;   // the logged-in admin is the organizer
         if (await SendAsync(() => Http.PostAsJsonAsync("api/tournaments", newTournament)))
         {
             newTournament = NewForm();   // clear the form only if it worked
@@ -203,10 +189,17 @@ else
 
     private static string StatusBadge(string status) => status switch
     {
-        "REGISTRATION" => "bg-primary",
-        "RUNNING" => "bg-warning text-dark",
-        "FINISHED" => "bg-secondary",
-        _ => "bg-light text-dark"
+        "REGISTRATION" => "status status-open",
+        "RUNNING" => "status status-running",
+        _ => "status status-finished"
+    };
+
+    private static string StatusText(string status) => status switch
+    {
+        "REGISTRATION" => "Open",
+        "RUNNING" => "In progress",
+        "FINISHED" => "Finished",
+        _ => status
     };
 
     // HTTP error from T2 -> message for the user
