@@ -58,7 +58,7 @@ public class RoundDataService {
 
       if (match.isBye()) {
         TournamentRegistrationEntity player = findRegistration(tournamentId, match.getPlayer1Id());
-        player.setWins(player.getWins() + 1);
+        player.addWin();
         registrationRepository.save(player);
       }
       matches.add(matchRepository.save(match));
@@ -121,14 +121,14 @@ public class RoundDataService {
     TournamentRegistrationEntity player2 = findRegistration(tournamentId, match.getPlayer2Id());
 
     if (winnerId == null) {
-      player1.setDraws(player1.getDraws() + 1);
-      player2.setDraws(player2.getDraws() + 1);
+      player1.addDraw();
+      player2.addDraw();
     } else if (winnerId.equals(match.getPlayer1Id())) {
-      player1.setWins(player1.getWins() + 1);
-      player2.setLosses(player2.getLosses() + 1);
+      player1.addWin();
+      player2.addLoss();
     } else {
-      player2.setWins(player2.getWins() + 1);
-      player1.setLosses(player1.getLosses() + 1);
+      player2.addWin();
+      player1.addLoss();
     }
     match.setResult(player1Wins, player2Wins, winnerId);
 

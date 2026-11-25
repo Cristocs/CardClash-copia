@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.Instant;
 
-// One row of the "app_user" table: the one identity used for tournaments, casual games and trading (UC1)
+// One row of the "app_user" table: the one identity used for tournaments and trading (UC1)
 @Entity
 @Table(name = "app_user")
 public class AppUserEntity {

@@ -50,9 +50,10 @@ public class TradeDataService {
 
   // cardId == null means "every card"
   public ListListingsResponse listOpenListings(String cardId) {
-    List<ListingResponse> listings = listingRepository.findByStatusOrderByCreatedAtDesc("OPEN")
-            .stream()
-            .filter(l -> cardId == null || l.getCardId().equals(cardId))
+    List<TradeListingEntity> open = cardId == null
+            ? listingRepository.findByStatusOrderByCreatedAtDesc("OPEN")
+            : listingRepository.findByStatusAndCardIdOrderByCreatedAtDesc("OPEN", cardId);
+    List<ListingResponse> listings = open.stream()
             .map(DtoMapper::toListingResponse)
             .toList();
 

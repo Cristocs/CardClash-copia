@@ -167,39 +167,4 @@ public final class DtoMapper {
     }
     return builder.build();
   }
-
-  // ── Matchmaking ──
-
-  public static AvailabilityResponse toAvailabilityResponse(AvailabilityEntity slot) {
-    return AvailabilityResponse.newBuilder()
-        .setId(slot.getId())
-        .setUserId(slot.getUserId())
-        .setFormatId(slot.getFormatId())
-        .setStartTime(slot.getStartTime().toString())      // ISO-8601 UTC
-        .setEndTime(slot.getEndTime().toString())
-        .build();
-  }
-
-  // one free slot of another user, with their username so T1 can show who it is
-  public static OpponentMessage toOpponentMessage(AvailabilityEntity slot, String username) {
-    return OpponentMessage.newBuilder()
-        .setUserId(slot.getUserId())
-        .setUsername(username)
-        .setFormatId(slot.getFormatId())
-        .setStartTime(slot.getStartTime().toString())
-        .setEndTime(slot.getEndTime().toString())
-        .build();
-  }
-
-  public static MatchRequestResponse toMatchRequestResponse(MatchRequestEntity request) {
-    return MatchRequestResponse.newBuilder()
-        .setId(request.getId())
-        .setRequesterId(request.getRequesterId())
-        .setOpponentId(request.getOpponentId())
-        .setFormatId(request.getFormatId())
-        .setProposedTime(request.getProposedTime().toString())   // ISO-8601 UTC
-        .setStatus(request.getStatus())
-        .setCreatedAt(request.getCreatedAt().toString())
-        .build();
-  }
 }

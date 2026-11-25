@@ -12,7 +12,6 @@ Both servers generate their code from the files in this folder. Java picks up ev
 | `deck_service.proto` | `DeckService` | Claudiu |
 | `tournament_service.proto` | `TournamentService`: Swiss tournaments, registrations, rounds, matches | Ania (tournament), Claudiu (registration), Angel (rounds + matches, #46) |
 | `trade_service.proto` | `TradeService`: card-for-card listings and trades | Cristobal (listings), Claudiu (trades, #48) |
-| `matchmaking_service.proto` | `MatchmakingService`: availability, opponents, match requests | Cristobal (availability), Ania (requests), Angel (find opponents) |
 
 **Proto changes go in their own PR, never inside a slice PR**, because both tiers depend on them. If something is missing, raise it first.
 

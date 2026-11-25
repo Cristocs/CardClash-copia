@@ -1,11 +1,15 @@
 package dk.via.pro3.tcglogicserverjava.entities;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,9 +32,12 @@ public class FormatEntity {
   @Column(name = "max_ace_spec", nullable = false)
   private int maxAceSpec;                  // 1
 
-  @JdbcTypeCode(SqlTypes.ARRAY)            // text[] in Postgres
-  @Column(name = "legal_marks", nullable = false)
-  private List<String> legalMarks = new ArrayList<>();  // {H,I,J}
+  // one row per mark in format_legal_mark (1NF: no lists inside a cell)
+  @ElementCollection(fetch = FetchType.EAGER)
+  @Fetch(FetchMode.SUBSELECT)
+  @CollectionTable(name = "format_legal_mark", joinColumns = @JoinColumn(name = "format_id"))
+  @Column(name = "mark", nullable = false)
+  private List<String> legalMarks = new ArrayList<>();  // H, I, J
 
   protected FormatEntity() {
     // required by JPA
@@ -55,5 +62,8 @@ public class FormatEntity {
   public void setDeckSize(int deckSize) { this.deckSize = deckSize; }
   public void setMaxCopies(int maxCopies) { this.maxCopies = maxCopies; }
   public void setMaxAceSpec(int maxAceSpec) { this.maxAceSpec = maxAceSpec; }
-  public void setLegalMarks(List<String> legalMarks) { this.legalMarks = new ArrayList<>(legalMarks); }
+  public void setLegalMarks(List<String> legalMarks) {
+    this.legalMarks.clear();
+    this.legalMarks.addAll(legalMarks);
+  }
 }

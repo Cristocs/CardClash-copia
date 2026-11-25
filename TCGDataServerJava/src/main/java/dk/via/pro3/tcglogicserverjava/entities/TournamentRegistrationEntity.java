@@ -62,9 +62,9 @@ public class TournamentRegistrationEntity {
     public boolean isWithdrawn() { return withdrawn; }
     public Instant getRegisteredAt() { return registeredAt; }
 
-    // results update these when a match is confirmed
-    public void setWins(int wins) { this.wins = wins; }
-    public void setLosses(int losses) { this.losses = losses; }
-    public void setDraws(int draws) { this.draws = draws; }
+    // the registration keeps its own record up to date (a bye also counts as a win)
+    public void addWin() { wins++; }
+    public void addLoss() { losses++; }
+    public void addDraw() { draws++; }
     public void setWithdrawn(boolean withdrawn) { this.withdrawn = withdrawn; }
 }
