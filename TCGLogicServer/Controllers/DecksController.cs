@@ -11,11 +11,11 @@ namespace TCGLogicServer.Controllers;
 [Route("api/decks")]
 public class DecksController : ControllerBase
 {
-    private readonly CardCatalogGrpcClient _cardClient;
-    private readonly DeckGrpcClient _deckClient;
+    private readonly ICardCatalogClient _cardClient;
+    private readonly IDeckClient _deckClient;
     private readonly DeckValidator _validator;
 
-    public DecksController(CardCatalogGrpcClient cardClient, DeckGrpcClient deckClient, DeckValidator validator)
+    public DecksController(ICardCatalogClient cardClient, IDeckClient deckClient, DeckValidator validator)
     {
         _cardClient = cardClient;
         _deckClient = deckClient;

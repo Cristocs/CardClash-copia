@@ -12,9 +12,9 @@ namespace TCGLogicServer.Controllers;
 [Route("api")]
 public class TradesController : ControllerBase
 {
-    private readonly TradeGrpcClient _tradeClient;
+    private readonly ITradeClient _tradeClient;
 
-    public TradesController(TradeGrpcClient tradeClient)
+    public TradesController(ITradeClient tradeClient)
     {
         _tradeClient = tradeClient;
     }

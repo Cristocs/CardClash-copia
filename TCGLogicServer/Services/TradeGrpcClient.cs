@@ -6,7 +6,7 @@ namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for trading.
 // Listings: S1-13 (Cristobal). Trades (r33, Claudiu)
-public class TradeGrpcClient
+public class TradeGrpcClient : ITradeClient
 {
     private readonly TradeService.TradeServiceClient _client;
 

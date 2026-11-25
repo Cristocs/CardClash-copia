@@ -11,9 +11,9 @@ namespace TCGLogicServer.Controllers;
 [Route("api")]
 public class UsersController : ControllerBase
 {
-    private readonly UserGrpcClient _userClient;
+    private readonly IUserClient _userClient;
 
-    public UsersController(UserGrpcClient userClient)
+    public UsersController(IUserClient userClient)
     {
         _userClient = userClient;
     }

@@ -5,7 +5,7 @@ using TCG.Shared.Model;
 
 namespace TCGLogicServer.Services;
 
-public class CardCatalogGrpcClient
+public class CardCatalogGrpcClient : ICardCatalogClient
 {
     private readonly CardService.CardServiceClient _client;
 

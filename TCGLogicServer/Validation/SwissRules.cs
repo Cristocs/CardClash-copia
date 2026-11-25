@@ -154,20 +154,22 @@ public static class SwissRules
         var opponents = new Dictionary<long, List<long>>();
         foreach (var match in rounds.SelectMany(r => r.Matches))
         {
-            if (match.Player2Id is not { } player2 || match.Status != RoundRules.Finished)
+            if (match.Player2Id is null || match.Status != RoundRules.Finished)
                 continue;
 
-            Add(match.Player1Id, player2);
-            Add(player2, match.Player1Id);
+            var player1 = match.Player1Id;
+            var player2 = match.Player2Id.Value;
+            AddOpponent(opponents, player1, player2);
+            AddOpponent(opponents, player2, player1);
         }
         return opponents;
+    }
 
-        void Add(long player, long opponent)
-        {
-            if (!opponents.TryGetValue(player, out var list))
-                opponents[player] = list = [];
-            list.Add(opponent);
-        }
+    private static void AddOpponent(Dictionary<long, List<long>> opponents, long player, long opponent)
+    {
+        if (!opponents.ContainsKey(player))
+            opponents[player] = [];
+        opponents[player].Add(opponent);
     }
 
     // (3, 5) and (5, 3) are the same pairing

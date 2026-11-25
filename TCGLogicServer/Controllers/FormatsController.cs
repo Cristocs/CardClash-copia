@@ -11,12 +11,12 @@ namespace TCGLogicServer.Controllers;
 [Route("api/formats")]
 public class FormatsController : ControllerBase
 {
-    private readonly CardCatalogGrpcClient _cardClient;
-    private readonly TournamentGrpcClient _tournamentClient;
-    private readonly UserGrpcClient _userClient;
+    private readonly ICardCatalogClient _cardClient;
+    private readonly ITournamentClient _tournamentClient;
+    private readonly IUserClient _userClient;
 
-    public FormatsController(CardCatalogGrpcClient cardClient, TournamentGrpcClient tournamentClient,
-        UserGrpcClient userClient)
+    public FormatsController(ICardCatalogClient cardClient, ITournamentClient tournamentClient,
+        IUserClient userClient)
     {
         _cardClient = cardClient;
         _tournamentClient = tournamentClient;

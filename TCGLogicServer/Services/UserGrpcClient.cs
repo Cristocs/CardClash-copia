@@ -7,7 +7,7 @@ namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for users (R-16 / R-34).
 // The password hash comes back from T3 only for the login check and is never put in a UserDto.
-public class UserGrpcClient
+public class UserGrpcClient : IUserClient
 {
     private readonly UserService.UserServiceClient _client;
 

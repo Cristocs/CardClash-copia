@@ -6,7 +6,7 @@ using TCG.Shared.Model;
 namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for decks
-public class DeckGrpcClient
+public class DeckGrpcClient : IDeckClient
 {
     private readonly DeckService.DeckServiceClient _client;
 

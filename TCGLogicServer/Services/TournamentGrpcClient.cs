@@ -6,7 +6,7 @@ using TCGLogicServer.Validation;
 namespace TCGLogicServer.Services;
 
 // Talks to the Java data server (T3) for tournaments
-public class TournamentGrpcClient
+public class TournamentGrpcClient : ITournamentClient
 {
     private readonly TournamentService.TournamentServiceClient _client;
 

@@ -9,14 +9,14 @@ namespace TCGLogicServer.Controllers;
 [Route("api/tournaments")]
 public class TournamentsController : ControllerBase
 {
-    private readonly TournamentGrpcClient _tournamentClient;
-    private readonly DeckGrpcClient _deckClient;
-    private readonly CardCatalogGrpcClient _cardClient;
+    private readonly ITournamentClient _tournamentClient;
+    private readonly IDeckClient _deckClient;
+    private readonly ICardCatalogClient _cardClient;
     private readonly DeckValidator _validator;
-    private readonly UserGrpcClient _userClient;
+    private readonly IUserClient _userClient;
 
-    public TournamentsController(TournamentGrpcClient tournamentClient, DeckGrpcClient deckClient,
-        CardCatalogGrpcClient cardClient, DeckValidator validator, UserGrpcClient userClient)
+    public TournamentsController(ITournamentClient tournamentClient, IDeckClient deckClient,
+        ICardCatalogClient cardClient, DeckValidator validator, IUserClient userClient)
     {
         _tournamentClient = tournamentClient;
         _deckClient = deckClient;
