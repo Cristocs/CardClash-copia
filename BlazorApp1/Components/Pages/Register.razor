@@ -20,17 +20,20 @@
             <div class="alert alert-warning">@errorMessage</div>
         }
 
-        <div class="mb-2">
-            <label class="form-label small mb-0">Username</label>
-            <input class="form-control" @bind="form.Username" autocomplete="username" />
-        </div>
-        <div class="mb-2">
-            <label class="form-label small mb-0">Email</label>
-            <input class="form-control" type="email" @bind="form.Email" autocomplete="email" />
-        </div>
-        <div class="mb-3">
-            <label class="form-label small mb-0">Password (at least 8 characters)</label>
-            <input class="form-control" type="password" @bind="form.Password" autocomplete="new-password" />
+        @* oninput keeps the fields up to date on every key, so Enter sends what was typed *@
+        <div @onkeydown="OnKeyDownAsync">
+            <div class="mb-2">
+                <label class="form-label small mb-0">Username</label>
+                <input class="form-control" @bind="form.Username" @bind:event="oninput" autocomplete="username" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label small mb-0">Email</label>
+                <input class="form-control" type="email" @bind="form.Email" @bind:event="oninput" autocomplete="email" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small mb-0">Password (at least 8 characters)</label>
+                <input class="form-control" type="password" @bind="form.Password" @bind:event="oninput" autocomplete="new-password" />
+            </div>
         </div>
         <button class="btn btn-primary w-100" @onclick="RegisterAsync" disabled="@isLoading">Create account</button>
         <p class="small text-muted mt-3 mb-0">Already have an account? <a href="login">Log in</a></p>
@@ -41,6 +44,13 @@
     private RegisterUserDto form = new();
     private bool isLoading;
     private string? errorMessage;
+
+    // Enter in one of the fields creates the account, like clicking the button
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !isLoading)
+            await RegisterAsync();
+    }
 
     // POST api/users (UC1). The new user is logged in straight away (step 4).
     private async Task RegisterAsync()

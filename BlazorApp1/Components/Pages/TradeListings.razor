@@ -45,7 +45,7 @@ else
                     <td>@l.Id</td>
                     <td class="font-monospace">@l.CardId</td>
                     <td>@l.Quantity</td>
-                    <td>@l.UserId @(l.UserId == userId ? "(you)" : "")</td>
+                    <td>@NameOf(l.UserId) @(l.UserId == userId ? "(you)" : "")</td>
                     <td>@l.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="text-nowrap">
                         @* You can't make an offer on your own listing *@
@@ -186,6 +186,29 @@ else
 
     public void Dispose() => Auth.Changed -= OnAuthChanged;
 
+    // Names of the other users, so the page shows "misty" and not a user id
+    private readonly Dictionary<long, string> userNames = new();
+
+    // GET api/users/{id} once for each user we do not know yet
+    private async Task LoadUserNamesAsync(IEnumerable<long> ids)
+    {
+        foreach (var id in ids.Distinct().Where(id => !userNames.ContainsKey(id)))
+        {
+            try
+            {
+                var user = await Http.GetFromJsonAsync<UserDto>($"api/users/{id}");
+                userNames[id] = user?.Username ?? $"User {id}";
+            }
+            catch (HttpRequestException)
+            {
+                // the name is only extra information: show the id if it cannot be loaded
+                userNames[id] = $"User {id}";
+            }
+        }
+    }
+
+    private string NameOf(long id) => userNames.TryGetValue(id, out var name) ? name : $"User {id}";
+
     private async Task LoadAllAsync()
     {
         errorMessage = null;
@@ -202,6 +225,7 @@ else
             ? "api/listings"
             : "api/listings?cardId=" + Uri.EscapeDataString(filterCardId.Trim());
         market = await GetListAsync(url) ?? market;
+        await LoadUserNamesAsync(market.Select(l => l.UserId));
     }
 
     // GET api/users/{userId}/listings

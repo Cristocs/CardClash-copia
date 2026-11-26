@@ -43,7 +43,7 @@ else
                 <tr class="@(IsFinished(t) ? "text-muted" : "")">
                     <td>@t.Id</td>
                     <td>
-                        User @otherUser
+                        @NameOf(otherUser)
                         <div class="small text-muted">@(iAmReceiver ? "offer for your listing" : "you made this offer")</div>
                     </td>
                     <td class="font-monospace">@Cards(t, fromMe: true)</td>
@@ -112,6 +112,29 @@ else
 
     public void Dispose() => Auth.Changed -= OnAuthChanged;
 
+    // Names of the other users, so the page shows "misty" and not a user id
+    private readonly Dictionary<long, string> userNames = new();
+
+    // GET api/users/{id} once for each user we do not know yet
+    private async Task LoadUserNamesAsync(IEnumerable<long> ids)
+    {
+        foreach (var id in ids.Distinct().Where(id => !userNames.ContainsKey(id)))
+        {
+            try
+            {
+                var user = await Http.GetFromJsonAsync<UserDto>($"api/users/{id}");
+                userNames[id] = user?.Username ?? $"User {id}";
+            }
+            catch (HttpRequestException)
+            {
+                // the name is only extra information: show the id if it cannot be loaded
+                userNames[id] = $"User {id}";
+            }
+        }
+    }
+
+    private string NameOf(long id) => userNames.TryGetValue(id, out var name) ? name : $"User {id}";
+
     // GET api/users/{userId}/trades (as offerer or as owner of the listing)
     private async Task LoadAsync()
     {
@@ -124,6 +147,7 @@ else
             {
                 var list = await response.Content.ReadFromJsonAsync<List<TradeDto>>() ?? [];
                 trades = list.OrderByDescending(t => t.CreatedAt).ToList();
+                await LoadUserNamesAsync(trades.Select(t => t.ReceiverId == userId ? t.OffererId : t.ReceiverId));
             }
             else
             {
