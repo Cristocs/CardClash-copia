@@ -33,7 +33,8 @@ public class GrpcExceptionFilter : IExceptionFilter
 
         _logger.LogWarning(e, "gRPC call failed with {Code}", e.StatusCode);
 
-        context.Result = new ObjectResult(new { error = message }) { StatusCode = status };
+        // plain text, like the errors the controllers return themselves, so the client can show it as it is
+        context.Result = new ObjectResult(message) { StatusCode = status };
         context.ExceptionHandled = true;
     }
 }
