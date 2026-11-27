@@ -11,8 +11,9 @@ start
 :Opens the tournament and
 clicks "Start round";
 |System|
-if (Every match of the last round has a result
-and at least 2 players are still in?) then (no)
+if (The tournament has not finished, at least
+2 players are still in and every match of
+the last round has a result?) then (no)
   :Shows what is missing;
   stop
 else (yes)

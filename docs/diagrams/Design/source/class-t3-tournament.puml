@@ -1,51 +1,73 @@
 @startuml
 !include skin.iuml
-title Class Diagram – Tier 3, tournament part
-skinparam ranksep 50
+skinparam nodesep 25
+skinparam ranksep 60
+title Class Diagram – Data Server (Tier 3), tournament part
+
 package controllers {
+  abstract class TournamentServiceImplBase <<generated>>
   class TournamentController <<GrpcService>> {
-    + createTournament(request, observer) : void
-    + registerPlayer(request, observer) : void
-    + withdrawPlayer(request, observer) : void
-    + createRound(request, observer) : void
-    + getRounds(request, observer) : void
-    + updateMatchResult(request, observer) : void
+    + createTournament(request : CreateTournamentRequest, observer : StreamObserver<TournamentResponse>) : void
+    + getTournament(request : IdRequest, observer : StreamObserver<TournamentResponse>) : void
+    + listTournaments(request : ListTournamentsRequest, observer : StreamObserver<ListTournamentsResponse>) : void
+    + updateTournamentStatus(request : UpdateTournamentStatusRequest, observer : StreamObserver<TournamentResponse>) : void
+    + registerPlayer(request : RegisterPlayerRequest, observer : StreamObserver<RegistrationResponse>) : void
+    + listRegistrations(request : IdRequest, observer : StreamObserver<ListRegistrationsResponse>) : void
+    + withdrawPlayer(request : WithdrawPlayerRequest, observer : StreamObserver<RegistrationResponse>) : void
+    + createRound(request : CreateRoundRequest, observer : StreamObserver<RoundResponse>) : void
+    + getRounds(request : IdRequest, observer : StreamObserver<ListRoundsResponse>) : void
+    + updateRoundStatus(request : UpdateRoundStatusRequest, observer : StreamObserver<RoundResponse>) : void
+    + updateMatchResult(request : UpdateMatchResultRequest, observer : StreamObserver<MatchResponse>) : void
   }
 }
+
 package services {
   class TournamentDataService <<Service>> {
-    + createTournament(name, organizerId, formatId, startTime, maxPlayers) : TournamentResponse
-    + getTournament(id) : Optional<TournamentResponse>
-    + listTournaments(status) : ListTournamentsResponse
-    + updateStatus(id, status, winnerId) : Optional<TournamentResponse>
+    + createTournament(name : String, organizerId : long, formatId : String, startTime : Instant, maxPlayers : int) : TournamentResponse
+    + getTournament(id : long) : Optional<TournamentResponse>
+    + listTournaments(status : String) : ListTournamentsResponse
+    + updateStatus(id : long, status : String, winnerId : Long) : Optional<TournamentResponse>
   }
   class RegistrationDataService <<Service>> {
-    + registerPlayer(tournamentId, userId, deckId) : RegistrationResponse
-    + listRegistrations(tournamentId) : ListRegistrationsResponse
-    + withdrawPlayer(tournamentId, userId) : Optional<RegistrationResponse>
+    + registerPlayer(tournamentId : long, userId : long, deckId : long) : RegistrationResponse
+    + listRegistrations(tournamentId : long) : ListRegistrationsResponse
+    + withdrawPlayer(tournamentId : long, userId : long) : Optional<RegistrationResponse>
   }
   class RoundDataService <<Service>> {
-    + createRound(tournamentId, roundNumber, pairings) : RoundResponse
-    + getRounds(tournamentId) : ListRoundsResponse
-    + updateRoundStatus(roundId, status) : Optional<RoundResponse>
-    + updateMatchResult(matchId, player1Wins, player2Wins, winnerId) : Optional<MatchResponse>
+    + createRound(tournamentId : long, roundNumber : int, pairings : List<CreateMatchMessage>) : RoundResponse
+    + getRounds(tournamentId : long) : ListRoundsResponse
+    + updateRoundStatus(roundId : long, status : String) : Optional<RoundResponse>
+    + updateMatchResult(matchId : long, player1Wins : int, player2Wins : int, winnerId : Long) : Optional<MatchResponse>
   }
 }
+
+package mappers {
+  class DtoMapper {
+    + {static} toTournamentResponse(tournament : TournamentEntity) : TournamentResponse
+    + {static} toRegistrationResponse(registration : TournamentRegistrationEntity) : RegistrationResponse
+    + {static} toRoundResponse(round : TournamentRoundEntity, matches : List<TournamentMatchEntity>) : RoundResponse
+    + {static} toMatchResponse(match : TournamentMatchEntity) : MatchResponse
+  }
+}
+
 package repository {
-  interface TournamentRepository <<interface>> {
-    + findByStatusOrderByStartTimeAsc(status) : List<TournamentEntity>
+  interface "JpaRepository<T, ID>" as Jpa <<Spring Data>>
+  interface TournamentRepository {
+    + findAllByOrderByStartTimeAsc() : List<TournamentEntity>
+    + findByStatusOrderByStartTimeAsc(status : String) : List<TournamentEntity>
   }
-  interface TournamentRegistrationRepository <<interface>> {
-    + findByTournamentIdOrderByRegisteredAtAsc(id) : List<TournamentRegistrationEntity>
+  interface TournamentRegistrationRepository {
+    + findByTournamentIdOrderByRegisteredAtAsc(tournamentId : Long) : List<TournamentRegistrationEntity>
   }
-  interface TournamentRoundRepository <<interface>> {
-    + findByTournamentIdOrderByRoundNumberAsc(id) : List<TournamentRoundEntity>
-    + existsByTournamentIdAndRoundNumber(id, number) : boolean
+  interface TournamentRoundRepository {
+    + findByTournamentIdOrderByRoundNumberAsc(tournamentId : Long) : List<TournamentRoundEntity>
+    + existsByTournamentIdAndRoundNumber(tournamentId : Long, roundNumber : int) : boolean
   }
-  interface TournamentMatchRepository <<interface>> {
-    + findByRoundIdOrderByTableNumberAsc(roundId) : List<TournamentMatchEntity>
+  interface TournamentMatchRepository {
+    + findByRoundIdOrderByTableNumberAsc(roundId : Long) : List<TournamentMatchEntity>
   }
 }
+
 package entities {
   class TournamentEntity {
     - id : Long
@@ -56,6 +78,9 @@ package entities {
     - maxPlayers : int
     - status : String
     - winnerId : Long
+    - createdAt : Instant
+    + setStatus(status : String) : void
+    + setWinnerId(winnerId : Long) : void
   }
   class TournamentRegistrationEntity {
     - tournamentId : Long
@@ -65,15 +90,22 @@ package entities {
     - losses : int
     - draws : int
     - withdrawn : boolean
+    - registeredAt : Instant
     + addWin() : void
     + addLoss() : void
     + addDraw() : void
+    + setWithdrawn(withdrawn : boolean) : void
+  }
+  class TournamentRegistrationId {
+    - tournamentId : Long
+    - userId : Long
   }
   class TournamentRoundEntity {
     - id : Long
     - tournamentId : Long
     - roundNumber : int
     - status : String
+    + setStatus(status : String) : void
   }
   class TournamentMatchEntity {
     - id : Long
@@ -81,31 +113,42 @@ package entities {
     - tableNumber : int
     - player1Id : Long
     - player2Id : Long
+    - player1Wins : int
+    - player2Wins : int
     - winnerId : Long
     - status : String
     + isBye() : boolean
-    + setResult(player1Wins, player2Wins, winnerId) : void
+    + setResult(player1Wins : int, player2Wins : int, winnerId : Long) : void
   }
 }
-package mappers {
-  class DtoMapper {
-    + {static} toTournamentResponse(entity) : TournamentResponse
-    + {static} toRegistrationResponse(entity) : RegistrationResponse
-    + {static} toRoundResponse(round, matches) : RoundResponse
-    + {static} toMatchResponse(match) : MatchResponse
-  }
-}
+
+TournamentServiceImplBase <|-- TournamentController
 TournamentController --> TournamentDataService
 TournamentController --> RegistrationDataService
 TournamentController --> RoundDataService
+
 TournamentDataService --> TournamentRepository
 RegistrationDataService --> TournamentRegistrationRepository
 RoundDataService --> TournamentRoundRepository
 RoundDataService --> TournamentMatchRepository
 RoundDataService --> TournamentRegistrationRepository
+
+TournamentDataService ..> DtoMapper
+RegistrationDataService ..> DtoMapper
+RoundDataService ..> DtoMapper
+
+
+Jpa <|-- TournamentRepository
+Jpa <|-- TournamentRegistrationRepository
+Jpa <|-- TournamentRoundRepository
+Jpa <|-- TournamentMatchRepository
+
 TournamentRepository ..> TournamentEntity
 TournamentRegistrationRepository ..> TournamentRegistrationEntity
+TournamentRegistrationRepository ..> TournamentRegistrationId
 TournamentRoundRepository ..> TournamentRoundEntity
 TournamentMatchRepository ..> TournamentMatchEntity
-services ..> DtoMapper
+TournamentRegistrationEntity ..> TournamentRegistrationId
+
+note bottom of TournamentEntity : getters and the constructors\nused by JPA are not shown
 @enduml

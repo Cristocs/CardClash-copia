@@ -10,7 +10,7 @@ CX, RX, RY = 520, 95, 30
 rows = [
     ("Create Account", ["P"], None),
     ("Create Deck", ["P"], ["Build a deck from cards.", "Check if the deck is legal", "in a format."]),
-    ("Register for Tournament", ["P"], ["Browse open tournaments.", "Sign up with a legal deck.", "Withdraw before it starts."]),
+    ("Register for Tournament", ["P"], ["Browse open tournaments.", "Sign up with a legal deck.", "Withdraw from a tournament."]),
     ("Manage Tournaments", ["A"], ["Create tournaments.", "End a tournament and", "show the final standings."]),
     ("Start Round", ["A"], ["Generate Swiss pairings", "for the next round."]),
     ("Report Match Result", ["P", "A"], None),

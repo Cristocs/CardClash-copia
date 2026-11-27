@@ -1268,6 +1268,7 @@ INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-37', 'Stage 1');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-39', 'Basic');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-40', 'Basic');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-41', 'Stage 2');
+INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-42', 'Basic');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-43', 'Stage 1');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-44', 'Stage 1');
 INSERT INTO public.card_subtype (card_id, subtype) VALUES ('me5-46', 'Basic');

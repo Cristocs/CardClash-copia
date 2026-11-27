@@ -15,7 +15,7 @@ class RoundRules <<static>> {
   + {static} CheckResult(result : MatchResultDto) : string?
 }
 class SwissRules <<static>> {
-  + {static} Standings(registrations : List<RegistrationDto>, rounds : List<RoundDto>) : List<StandingDto>
+  + {static} Standings(registrations : List<RegistrationDto>, rounds : List<RoundDto>, usernames : Dictionary<long, string>? = null) : List<StandingDto>
   + {static} Pair(standings : List<StandingDto>, rounds : List<RoundDto>, random : Random) : List<Pairing>
 }
 class UserRules <<static>> {

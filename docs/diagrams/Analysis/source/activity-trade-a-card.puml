@@ -27,17 +27,15 @@ if (Accepts the offer?) then (yes)
   |Offerer|
   :Meets the owner and
   swaps the cards in person;
-  :Confirms the swap;
-  |Listing owner|
-  :Confirms the swap;
+  fork
+    :Confirms the swap;
+  fork again
+    |Listing owner|
+    :Confirms the swap;
+  end fork
   |System|
-  if (Both players confirmed?) then (yes)
-    :Saves the trade as COMPLETED
-    and closes the listing;
-  else (no)
-    :Waits for the other player;
-    detach
-  endif
+  :Saves the trade as COMPLETED
+  and closes the listing;
 else (no)
   |System|
   :Saves the trade as DECLINED;

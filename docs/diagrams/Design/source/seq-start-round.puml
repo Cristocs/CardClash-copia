@@ -23,7 +23,7 @@ activate Page
 Page -> Ctrl : POST api/tournaments/{id}/rounds
 activate Ctrl
 Ctrl -> Ctrl : check that the user is an admin\nand that the round can start
-note right of Ctrl : reads the user, the tournament, its registrations\nand its rounds through gRPC, then asks\nUserRules and RoundRules. In the first round\nit also sets the tournament to RUNNING
+note right of Ctrl : reads the user, the tournament, its registrations\nand its rounds through gRPC, then asks\nUserRules and RoundRules. In the first round\nit sets the tournament to RUNNING, in later\nrounds it closes the previous round
 alt not an admin, or the round cannot start
   Ctrl --> Page : 403 Forbidden / 409 Conflict (reason)
   Page --> Admin : show the reason
